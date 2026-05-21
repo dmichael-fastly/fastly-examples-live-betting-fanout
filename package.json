@@ -1,0 +1,20 @@
+{
+  "name": "fastly-fanout-sports-betting",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "pkill -f pushpin || true && fastly compute serve --experimental-enable-pushpin",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@fastly/js-compute": "^3.16.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "eslint": "^9.39.4",
+    "eslint-plugin-html": "^8.1.4",
+    "globals": "^17.6.0",
+    "vitest": "^3.2.4"
+  }
+}

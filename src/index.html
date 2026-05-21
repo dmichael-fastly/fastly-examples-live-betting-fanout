@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fastly Sports Betting</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <script>
+    // Apply the saved theme BEFORE first paint to avoid a flash of the
+    // default palette. Runs synchronously in <head> on purpose.
+    try {
+      const t = localStorage.getItem('fastly_sportsbook_theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch {}
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+    /* Dark is the default. Light overrides come from either:
+       (a) prefers-color-scheme: light  — when the user hasn't picked, or
+       (b) :root[data-theme="light"]    — when the user has explicitly chosen.
+       :root[data-theme="dark"] re-asserts dark even if the OS prefers light. */
+    :root {
+      --bg-color: #0f172a;
+      --bg-grad-start: #1e1b4b;
+      --bg-grad-end: #0f172a;
+      --panel-bg: rgba(30, 41, 59, 0.7);
+      --panel-bg-strong: rgba(15, 23, 42, 0.6);
+      --panel-bg-deep: rgba(0,0,0,0.25);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --success-deep: #059669;
+      --danger: #ef4444;
+      --danger-deep: #dc2626;
+      --border: rgba(255,255,255,0.1);
+      --border-soft: rgba(255,255,255,0.05);
+      --hover-overlay: rgba(255,255,255,0.08);
+      --inset-shadow: rgba(0,0,0,0.3);
+      --modal-backdrop: rgba(2, 6, 23, 0.7);
+      --modal-grad-start: #1e293b;
+      --modal-grad-end: #0f172a;
+      --input-bg: rgba(15, 23, 42, 0.8);
+      --highlight: #facc15;        /* yellow — scores, locked lines */
+      --info-fg: #93c5fd;          /* blue accent text */
+      --info-bg: rgba(59, 130, 246, 0.12);
+      --publish-fg: #c4b5fd;       /* purple accent text */
+      --publish-bg: rgba(192, 132, 252, 0.12);
+      --ok-fg: #6ee7b7;            /* green accent text */
+      --ok-bg: rgba(16, 185, 129, 0.18);
+      --warn-fg: #fde68a;          /* yellow accent text */
+      --warn-bg: rgba(250, 204, 21, 0.18);
+      --err-fg: #fca5a5;           /* red accent text */
+      --err-bg: rgba(239, 68, 68, 0.18);
+      --code-fg: #e2e8f0;
+      --code-detail-fg: #cbd5e1;
+    }
+
+    /* Light palette. Applied automatically via OS preference, OR forced via
+       data-theme="light" on <html>. data-theme is a higher-specificity
+       selector than :root inside a media query, so an explicit choice always
+       wins over the OS hint. color-scheme tells the browser to use matching
+       native UI (scrollbars, form chrome). */
+    :root { color-scheme: dark; }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { color-scheme: light; } }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+      --bg-color: #f1f5f9;
+      --bg-grad-start: #dbeafe;
+      --bg-grad-end: #f1f5f9;
+      --panel-bg: rgba(255, 255, 255, 0.85);
+      --panel-bg-strong: rgba(255, 255, 255, 0.7);
+      --panel-bg-deep: rgba(0, 0, 0, 0.04);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --success-deep: #047857;
+      --danger: #dc2626;
+      --danger-deep: #b91c1c;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-soft: rgba(15, 23, 42, 0.06);
+      --hover-overlay: rgba(15, 23, 42, 0.06);
+      --inset-shadow: rgba(15, 23, 42, 0.08);
+      --modal-backdrop: rgba(15, 23, 42, 0.45);
+      --modal-grad-start: #ffffff;
+      --modal-grad-end: #f1f5f9;
+      --input-bg: #ffffff;
+      --highlight: #b45309;
+      --info-fg: #1d4ed8;
+      --info-bg: rgba(37, 99, 235, 0.10);
+      --publish-fg: #7c3aed;
+      --publish-bg: rgba(124, 58, 237, 0.10);
+      --ok-fg: #047857;
+      --ok-bg: rgba(5, 150, 105, 0.12);
+      --warn-fg: #92400e;
+      --warn-bg: rgba(180, 83, 9, 0.12);
+      --err-fg: #b91c1c;
+      --err-bg: rgba(220, 38, 38, 0.12);
+      --code-fg: #0f172a;
+      --code-detail-fg: #1e293b;
+    } }
+
+    :root[data-theme="light"] {
+      --bg-color: #f1f5f9;
+      --bg-grad-start: #dbeafe;
+      --bg-grad-end: #f1f5f9;
+      --panel-bg: rgba(255, 255, 255, 0.85);
+      --panel-bg-strong: rgba(255, 255, 255, 0.7);
+      --panel-bg-deep: rgba(0, 0, 0, 0.04);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --success-deep: #047857;
+      --danger: #dc2626;
+      --danger-deep: #b91c1c;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-soft: rgba(15, 23, 42, 0.06);
+      --hover-overlay: rgba(15, 23, 42, 0.06);
+      --inset-shadow: rgba(15, 23, 42, 0.08);
+      --modal-backdrop: rgba(15, 23, 42, 0.45);
+      --modal-grad-start: #ffffff;
+      --modal-grad-end: #f1f5f9;
+      --input-bg: #ffffff;
+      --highlight: #b45309;
+      --info-fg: #1d4ed8;
+      --info-bg: rgba(37, 99, 235, 0.10);
+      --publish-fg: #7c3aed;
+      --publish-bg: rgba(124, 58, 237, 0.10);
+      --ok-fg: #047857;
+      --ok-bg: rgba(5, 150, 105, 0.12);
+      --warn-fg: #92400e;
+      --warn-bg: rgba(180, 83, 9, 0.12);
+      --err-fg: #b91c1c;
+      --err-bg: rgba(220, 38, 38, 0.12);
+      --code-fg: #0f172a;
+      --code-detail-fg: #1e293b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-color);
+      background-image: radial-gradient(circle at top right, var(--bg-grad-start), var(--bg-grad-end));
+      color: var(--text-main);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3 { margin-top: 0; font-weight: 600; }
+    h1 { font-size: 2rem; }
+
+    /* Brand header — Fastly wordmark beside the page title. */
+    .brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+    .brand-header .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+      border-radius: 8px;
+      padding: 4px 8px;
+      transition: background 0.15s;
+    }
+    .brand-header .brand-link:hover { background: var(--hover-overlay); }
+    .brand-header .brand-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .brand-header .fastly-wordmark {
+      color: var(--text-main);
+      width: 84px;
+      height: 32px;
+      flex: 0 0 auto;
+    }
+    .brand-header h1 {
+      margin: 0;
+      letter-spacing: -0.5px;
+      background: linear-gradient(to right, var(--accent), var(--accent-hover));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .theme-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 50;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--panel-bg-strong);
+      color: var(--text-main);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 2px 8px var(--inset-shadow);
+      transition: background 0.15s, transform 0.15s;
+    }
+    .theme-toggle:hover {
+      background: var(--hover-overlay);
+      transform: rotate(15deg);
+    }
+    
+    .container {
+      display: flex;
+      gap: 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+      flex: 1;
+    }
+
+    @media (max-width: 900px) {
+      .container { flex-direction: column; }
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      flex: 1;
+      box-shadow: 0 4px 30px var(--inset-shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-card {
+      background: var(--panel-bg-strong);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .game-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px var(--inset-shadow);
+    }
+
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .team { font-weight: 600; font-size: 1.1rem; }
+    .score { font-weight: 700; color: var(--highlight); font-size: 1.2rem; }
+    .status { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;}
+
+    .odds-list {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .odd-btn {
+      background: var(--info-bg);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      transition: all 0.2s;
+      flex: 1;
+      min-width: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .odd-btn:hover {
+      background: var(--accent);
+      box-shadow: 0 0 15px var(--info-bg);
+      color: #ffffff;
+    }
+    .odd-btn span.type { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;}
+    .odd-btn:hover span.type { color: rgba(255,255,255,0.85); }
+
+    .line-update {
+      animation: flash 1s ease-out;
+    }
+
+    @keyframes flash {
+      0% { background-color: var(--success); }
+      100% { background-color: transparent; }
+    }
+
+    .ledger {
+      margin-top: 20px;
+      background: var(--panel-bg-deep);
+      border-radius: 8px;
+      padding: 16px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .ledger-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+    .ledger-item:hover {
+      background: var(--info-bg);
+    }
+    .ledger-item .amount { color: var(--highlight); }
+
+    .bet-detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .bet-detail-grid > div {
+      background: var(--inset-shadow);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .bet-detail-grid span.label { display: block; font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px; }
+    .bet-detail-grid span.value { font-size: 1.05rem; font-weight: 700; color: var(--text-main); }
+    .bet-detail-grid span.value.locked { color: var(--highlight); }
+    .bet-detail-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--ok-bg);
+      border-left: 3px solid var(--success);
+      padding: 10px 12px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .admin-controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    
+    button.primary { background: var(--accent); border: none; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: background 0.2s;}
+    button.primary:hover { background: var(--accent-hover); }
+    button.danger { background: var(--danger); border: none; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;}
+    button.danger:hover { background: var(--danger-deep); }
+
+    .admin-odds-game {
+      background: var(--panel-bg-deep);
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .admin-odds-game h4 {
+      margin: 0 0 12px 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .admin-score-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 60px 16px 60px 110px;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 0 10px 0;
+      border-bottom: 1px dashed var(--border);
+      margin-bottom: 6px;
+    }
+    .admin-score-row .label-cell {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      min-width: 0;
+    }
+    .admin-score-row .label-cell .status-live {
+      display: inline-block;
+      background: var(--success);
+      color: white;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      margin-left: 6px;
+      letter-spacing: 0.5px;
+    }
+    .admin-score-row .label-cell .status-upcoming {
+      display: inline-block;
+      background: var(--hover-overlay);
+      color: var(--text-muted);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      margin-left: 6px;
+      letter-spacing: 0.5px;
+    }
+    .admin-score-row .label-cell .status-final {
+      display: inline-block;
+      background: var(--err-bg);
+      color: var(--err-fg);
+      border: 1px solid var(--err-bg);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      margin-left: 6px;
+      letter-spacing: 0.5px;
+    }
+    .admin-score-row .team-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .admin-score-row .score-cell {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .admin-score-row .score-cell input[type=number] {
+      text-align: center;
+      padding: 8px 4px;
+      -moz-appearance: textfield;
+    }
+    .admin-score-row .score-cell input[type=number]::-webkit-outer-spin-button,
+    .admin-score-row .score-cell input[type=number]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .admin-score-row .dash {
+      text-align: center;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding-top: 14px;
+    }
+    .admin-score-row .readonly-score {
+      grid-column: 2 / 5;
+      text-align: center;
+      font-weight: 700;
+      color: var(--highlight);
+      font-size: 1.1rem;
+      padding: 8px 0;
+    }
+    .admin-odds-row {
+      display: grid;
+      grid-template-columns: 1fr 110px 90px;
+      gap: 10px;
+      align-items: center;
+      padding: 6px 0;
+    }
+    .admin-odds-row + .admin-odds-row {
+      border-top: 1px solid var(--border-soft);
+    }
+    .admin-odds-label {
+      font-size: 0.9rem;
+    }
+    .admin-odds-row input,
+    .admin-score-row input {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-family: inherit;
+      font-weight: 600;
+      width: 100%;
+    }
+    .admin-odds-row input.dirty,
+    .admin-score-row input.dirty {
+      border-color: var(--highlight);
+    }
+    .admin-odds-row button,
+    .admin-score-row button {
+      background: var(--accent);
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+    .admin-odds-row button:hover,
+    .admin-score-row button:hover { background: var(--accent-hover); }
+    .admin-odds-row button:disabled,
+    .admin-score-row button:disabled { background: var(--hover-overlay); cursor: not-allowed; color: var(--text-muted); }
+    .admin-odds-empty { color: var(--text-muted); font-size: 0.9rem; }
+
+    .help-text {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin: -8px 0 16px 0;
+      line-height: 1.4;
+    }
+
+    /* Bet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      animation: fadeIn 0.15s ease-out;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    .modal {
+      background: linear-gradient(180deg, var(--modal-grad-start), var(--modal-grad-end));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      width: min(440px, calc(100% - 32px));
+      box-shadow: 0 20px 60px var(--inset-shadow);
+      animation: slideUp 0.2s ease-out;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+    .modal-header h3 { margin: 0; }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--text-main); }
+
+    .modal-bet-card {
+      background: var(--panel-bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .modal-bet-card .game { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; }
+    .modal-bet-card .pick { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; }
+    .modal-bet-card .line {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--highlight);
+      letter-spacing: -1px;
+      transition: color 0.3s;
+    }
+    .modal-bet-card .line.changed {
+      animation: lineFlash 1.2s ease-out;
+    }
+    @keyframes lineFlash {
+      0% { background: var(--success); color: white; }
+      100% { background: transparent; color: var(--highlight); }
+    }
+
+    .modal label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+    .modal input[type=number] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .modal input[type=number]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .modal-payout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .modal-payout div {
+      background: var(--panel-bg-deep);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .modal-payout span.label { display: block; font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; }
+    .modal-payout span.value { font-size: 1.15rem; font-weight: 700; color: var(--highlight); }
+
+    .modal-disclaimer {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--info-bg);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    .modal-actions button {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .modal-actions .cancel {
+      background: var(--hover-overlay);
+      color: var(--text-main);
+    }
+    .modal-actions .cancel:hover { background: var(--hover-overlay); filter: brightness(1.1); }
+    .modal-actions .confirm {
+      background: var(--success);
+      color: white;
+    }
+    .modal-actions .confirm:hover { background: var(--success-deep); }
+    .modal-actions .confirm:disabled { background: var(--hover-overlay); color: var(--text-muted); cursor: not-allowed; }
+
+    /* Activity Feed */
+    .activity-panel {
+      max-width: 1400px;
+      margin: 20px auto 0 auto;
+      width: 100%;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 4px 30px var(--inset-shadow);
+    }
+    .activity-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .activity-header h3 { margin: 0; font-size: 1rem; }
+    .activity-header .meta { font-size: 0.75rem; color: var(--text-muted); font-family: 'SFMono-Regular', Menlo, monospace; }
+    .activity-log {
+      max-height: 180px;
+      overflow-y: auto;
+      font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+    .activity-log .empty {
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      padding: 8px 0;
+    }
+    .activity-row {
+      display: grid;
+      grid-template-columns: 70px 60px 1fr auto;
+      gap: 10px;
+      padding: 4px 8px;
+      border-left: 3px solid transparent;
+      border-radius: 3px;
+      animation: activityIn 0.3s ease-out;
+    }
+    @keyframes activityIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .activity-row.ok    { border-left-color: var(--success); }
+    .activity-row.warn  { border-left-color: var(--highlight); }
+    .activity-row.err   { border-left-color: var(--danger); }
+    .activity-row .ts    { color: var(--text-muted); }
+    .activity-row .ep    { color: var(--info-fg); font-weight: 600; }
+    .activity-row .det   { color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .activity-row .lat   { color: var(--text-muted); }
+    .activity-row .lat .pub { color: var(--publish-fg); }
+    .activity-row .status-code { font-weight: 700; }
+    .activity-row.ok    .status-code { color: var(--success); }
+    .activity-row.warn  .status-code { color: var(--highlight); }
+    .activity-row.err   .status-code { color: var(--danger); }
+
+    /* Tabs */
+    .tabs {
+      max-width: 1400px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      padding: 0 4px;
+    }
+    .tab-button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 18px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-button:hover { color: var(--text-main); }
+    .tab-button.active {
+      color: var(--text-main);
+      border-bottom-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Inspector */
+    .inspector-section {
+      max-width: 1400px;
+      margin: 0 auto 20px auto;
+      width: 100%;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: 0 4px 30px var(--inset-shadow);
+    }
+    .inspector-section h3 { margin: 0; font-size: 1rem; }
+    .inspector-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .inspector-header .meta { font-size: 0.8rem; color: var(--text-muted); }
+    .inspector-header button {
+      background: var(--info-bg);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .inspector-header button:hover { background: var(--accent); color: white; }
+
+    .stores-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    @media (max-width: 900px) {
+      .stores-grid { grid-template-columns: 1fr; }
+    }
+    .store-card {
+      background: var(--panel-bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .store-card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .store-card-head .chip {
+      font-size: 0.65rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--info-bg);
+      color: var(--info-fg);
+      border: 1px solid var(--info-bg);
+    }
+    .store-card-head .chip.config { background: var(--publish-bg); color: var(--publish-fg); border-color: var(--publish-bg); }
+    .store-card-head .name { font-weight: 600; }
+    .store-card-head .key  { color: var(--text-muted); font-size: 0.8rem; margin-left: auto; font-family: 'SFMono-Regular', Menlo, monospace; }
+    .store-card pre {
+      margin: 0;
+      max-height: 280px;
+      overflow: auto;
+      font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--code-fg);
+      background: var(--inset-shadow);
+      padding: 10px 12px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .secrets-note {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--err-bg);
+      border-left: 3px solid var(--danger);
+      padding: 8px 12px;
+      border-radius: 4px;
+    }
+
+    /* Session log */
+    .session-log {
+      max-height: 420px;
+      overflow-y: auto;
+      font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      background: var(--panel-bg-deep);
+      border-radius: 8px;
+      padding: 6px 4px;
+      margin-top: 8px;
+    }
+    .session-log .empty {
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      padding: 10px 12px;
+    }
+    .session-row {
+      display: grid;
+      grid-template-columns: 78px 16px 1fr;
+      grid-auto-rows: auto;
+      column-gap: 8px;
+      row-gap: 2px;
+      padding: 6px 10px;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .session-row + .session-row { margin-top: 2px; }
+    .session-row:hover { background: var(--hover-overlay); }
+    .session-row.out    { border-left-color: var(--accent); }
+    .session-row.in.ok  { border-left-color: var(--success); }
+    .session-row.in.warn{ border-left-color: var(--highlight); }
+    .session-row.in.err { border-left-color: var(--danger); }
+    .session-row.system { border-left-color: var(--text-muted); }
+    .session-row.publish { border-left-color: var(--publish-fg); background: var(--publish-bg); }
+    .session-row.publish:hover { background: var(--publish-bg); filter: brightness(1.05); }
+    .session-row .session-ts { color: var(--text-muted); }
+    .session-row .session-arrow { color: var(--text-muted); text-align: center; font-weight: 700; }
+    .session-row.out      .session-arrow { color: var(--accent); }
+    .session-row.in.ok    .session-arrow { color: var(--success); }
+    .session-row.in.err   .session-arrow { color: var(--danger); }
+    .session-row.publish  .session-arrow { color: var(--publish-fg); }
+    .session-row .session-summary {
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .session-row .session-preview {
+      grid-column: 3 / 4;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .session-row .session-preview .k { color: var(--info-fg); }
+    .session-row .session-preview .s { color: var(--ok-fg); }
+    .session-row .session-preview .n { color: var(--warn-fg); }
+    .session-row .session-preview .p { color: var(--text-muted); }
+    .session-row .session-detail {
+      grid-column: 3 / 4;
+      margin: 4px 0 2px 0;
+      padding: 8px 10px;
+      background: var(--inset-shadow);
+      border-radius: 6px;
+      color: var(--code-detail-fg);
+      font-size: 0.75rem;
+      max-height: 280px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .session-row .badge {
+      display: inline-block;
+      padding: 0 6px;
+      border-radius: 3px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-right: 6px;
+      vertical-align: 1px;
+      background: var(--hover-overlay);
+      color: var(--text-muted);
+    }
+    .session-row.out .badge.method { background: var(--info-bg); color: var(--info-fg); }
+    .session-row.in.ok  .badge.status { background: var(--ok-bg); color: var(--ok-fg); }
+    .session-row.in.warn .badge.status { background: var(--warn-bg); color: var(--warn-fg); }
+    .session-row.in.err  .badge.status { background: var(--err-bg); color: var(--err-fg); }
+    .session-row.in .badge.sse { background: var(--publish-bg); color: var(--publish-fg); }
+
+    /* Behind-the-scenes intro */
+    .behind-intro {
+      max-width: 1400px;
+      margin: 0 auto 16px auto;
+      padding: 18px 22px;
+      background: linear-gradient(135deg, var(--info-bg), var(--publish-bg));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .behind-intro h2 { margin: 0 0 6px 0; font-size: 1.4rem; letter-spacing: -0.3px; }
+    .behind-intro p { margin: 0; color: var(--text-muted); font-size: 0.92rem; line-height: 1.5; }
+
+    /* Stats strip */
+    .stats-strip {
+      max-width: 1400px;
+      margin: 0 auto 20px auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 900px) {
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-card {
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card .stat-chip {
+      display: inline-block;
+      font-size: 0.62rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .stat-card .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-card .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .stat-card .live-dot {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 0 var(--ok-bg);
+      animation: livePulse 1.8s ease-out infinite;
+    }
+    .stat-card .live-dot.off {
+      background: var(--danger);
+      animation: none;
+      box-shadow: none;
+    }
+    @keyframes livePulse {
+      0%   { box-shadow: 0 0 0 0 var(--ok-bg); }
+      70%  { box-shadow: 0 0 0 10px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent;   }
+    }
+    .stat-card.pulse-flash::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--info-bg);
+      animation: cardFlash 0.6s ease-out;
+      pointer-events: none;
+    }
+    @keyframes cardFlash {
+      from { opacity: 1; }
+      to   { opacity: 0; }
+    }
+
+    /* Fastly product chips */
+    .fastly-chip {
+      display: inline-block;
+      font-size: 0.62rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      vertical-align: 1px;
+    }
+    .fastly-chip.compute  { color: var(--info-fg);    background: var(--info-bg); }
+    .fastly-chip.fanout   { color: var(--publish-fg); background: var(--publish-bg); }
+    .fastly-chip.kv       { color: var(--ok-fg);      background: var(--ok-bg); }
+    .fastly-chip.config   { color: var(--warn-fg);    background: var(--warn-bg); }
+    .fastly-chip.secret   { color: var(--err-fg);     background: var(--err-bg); }
+
+    /* Connection Status — sits to the LEFT of the theme toggle, which
+       owns the very top-right corner. */
+    #status {
+      position: fixed;
+      top: 20px;
+      right: 68px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--hover-overlay);
+    }
+    #status.connected { color: var(--success); border: 1px solid var(--success); }
+    #status.disconnected { color: var(--danger); border: 1px solid var(--danger); }
+  </style>
+</head>
+<body>
+
+  <header class="brand-header">
+    <a class="brand-link" href="/" aria-label="Edge Sportsbook home">
+      <svg class="fastly-wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 32" width="84" height="32" role="img" aria-label="Fastly" fill="currentColor">
+        <path d="M56.8369 24.654H63.2589V21.384H61.1299V0H56.8369V24.654ZM1.02588 21.384H3.21288V11.064H1.02588V8.226L3.21288 7.865V4.99C3.21288 1.512 3.96988 0 8.40288 0C9.35588 0 10.4969 0.14 11.4969 0.326L10.9039 3.828C10.2289 3.723 9.89188 3.7 9.47288 3.7C7.91288 3.7 7.51788 3.851 7.51788 5.387V7.877H10.7639V11.076H7.51788V21.396H9.68188V24.666H1.03788V21.384H1.02588ZM54.6379 20.349C53.9629 20.489 53.3809 20.477 52.9509 20.489C51.1819 20.535 51.3339 19.953 51.3339 18.278V11.064H54.7079V7.864H51.3339V0H47.0289V19.174C47.0289 22.944 47.9589 24.654 52.0089 24.654C52.9629 24.654 54.2889 24.409 55.2779 24.188L54.6379 20.348V20.349ZM81.3739 21.407C82.2809 21.407 83.0139 22.129 83.0139 23.037C83.0139 23.944 82.2809 24.654 81.3739 24.654C81.1604 24.6557 80.9487 24.6151 80.751 24.5346C80.5533 24.454 80.3735 24.335 80.2221 24.1846C80.0706 24.0342 79.9505 23.8552 79.8685 23.658C79.7866 23.4609 79.7446 23.2495 79.7449 23.036C79.7449 22.117 80.4779 21.407 81.3739 21.407ZM81.3739 24.397C82.1299 24.397 82.7349 23.781 82.7349 23.025C82.7349 22.268 82.1189 21.675 81.3739 21.675C80.6179 21.675 80.0129 22.268 80.0129 23.025C80.0129 23.781 80.6289 24.398 81.3739 24.398V24.397ZM81.6769 23.827L81.3509 23.35H81.1179V23.827H80.7579V22.233H81.4209C81.8159 22.233 82.0609 22.431 82.0609 22.78C82.0609 23.036 81.9319 23.21 81.7229 23.28L82.1189 23.827H81.6769ZM81.1179 23.025H81.4079C81.5719 23.025 81.6879 22.955 81.6879 22.78C81.6879 22.617 81.5719 22.548 81.4209 22.548H81.1179V23.025ZM41.6659 11.053V10.483C40.3619 10.25 39.0709 10.238 38.3729 10.238C36.3719 10.238 36.1269 11.298 36.1269 11.878C36.1269 12.693 36.4069 13.135 38.5709 13.612C41.7469 14.322 44.9229 15.067 44.9229 18.999C44.9229 22.734 43.0029 24.654 38.9659 24.654C36.2669 24.654 33.6379 24.072 31.6359 23.56V20.349H34.8939V20.919C36.3019 21.186 37.7679 21.163 38.5359 21.163C40.6759 21.163 41.0139 20.011 41.0139 19.406C41.0139 18.557 40.3969 18.15 38.3959 17.743C34.6259 17.103 31.6249 15.811 31.6249 11.983C31.6249 8.353 34.0559 6.934 38.0939 6.934C40.8279 6.934 42.9099 7.353 44.9109 7.864V11.053H41.6659ZM21.5029 13.624L19.9209 15.008C19.7714 14.9558 19.6103 14.9467 19.456 14.9817C19.3016 15.0167 19.1602 15.0945 19.0479 15.206C18.8914 15.3639 18.8036 15.5772 18.8036 15.7995C18.8036 16.0218 18.8914 16.2351 19.0479 16.393C19.2058 16.5495 19.4191 16.6373 19.6414 16.6373C19.8637 16.6373 20.077 16.5495 20.2349 16.393C20.3464 16.2807 20.4241 16.1393 20.4592 15.9849C20.4942 15.8305 20.4851 15.6694 20.4329 15.52L21.8289 13.961L21.5029 13.624Z"/>
+        <path d="M28.4489 6.957H24.1439V8.167C23.2505 7.63638 22.2694 7.26994 21.2469 7.085V5.62H21.7699V4.526H17.4419V5.619H17.9659V7.097C15.9421 7.48464 14.1169 8.56584 12.8045 10.1544C11.4921 11.743 10.7747 13.7394 10.7759 15.8C10.7756 16.9642 11.0047 18.1171 11.4502 19.1928C11.8956 20.2685 12.5485 21.2458 13.3718 22.0691C14.195 22.8923 15.1724 23.5453 16.2481 23.9907C17.3238 24.4361 18.4766 24.6653 19.6409 24.665C21.2382 24.6672 22.8063 24.237 24.1789 23.42L24.9469 24.665H29.4959V20.36H28.4489V6.957ZM24.1899 16.056C24.1252 17.1754 23.6507 18.2318 22.8569 19.0236C22.063 19.8154 21.0054 20.2872 19.8859 20.349V19.837H19.3739V20.349C18.2574 20.2817 17.2049 19.8055 16.4173 19.0114C15.6296 18.2173 15.1621 17.1609 15.1039 16.044H15.6159V15.532H15.1039C15.1733 14.4223 15.6455 13.3761 16.4317 12.5899C17.218 11.8036 18.2642 11.3315 19.3739 11.262V11.774H19.8859V11.262C21.0061 11.3218 22.0648 11.793 22.859 12.5852C23.6533 13.3775 24.1272 14.435 24.1899 15.555H23.6779V16.067H24.1899V16.056ZM74.1489 7.865H83.0259V11.065H80.9099L75.4649 24.455C73.9049 28.214 71.3459 31.762 67.4369 31.762C66.4829 31.762 65.2029 31.657 64.3189 31.448L64.7029 27.538C65.2729 27.644 66.0169 27.713 66.4009 27.713C68.2159 27.713 70.2519 26.596 70.8919 24.642L65.3779 11.064H63.2599V7.864H72.1369V11.064H70.0199L73.1499 18.754L76.2799 11.064H74.1599V7.864H74.1479L74.1489 7.865Z"/>
+      </svg>
+      <h1>Edge Sportsbook</h1>
+    </a>
+    <button id="theme-toggle" class="theme-toggle" type="button" onclick="cycleTheme()" title="Theme: auto" aria-label="Toggle color theme">🌓</button>
+  </header>
+  <div id="status" class="disconnected">Connecting...</div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-button active" role="tab" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="tab-button" role="tab" data-tab="behind" onclick="switchTab('behind')">Behind the Scenes</button>
+  </nav>
+
+  <div id="tab-dashboard" class="tab-panel active">
+
+  <div class="container">
+    <!-- Bettor Panel -->
+    <div class="panel">
+      <h2>Live Betting</h2>
+      <p class="help-text">Odds stream in over Server-Sent Events via Fastly Fanout. <strong>Click any line below</strong> to open the bet ticket and set your wager.</p>
+
+      <div id="games-container">Loading games...</div>
+
+      <h3 style="margin-top: 30px;">My Bets</h3>
+      <p class="help-text"><strong>Click any ticket</strong> to see the locked-in line and payout. Bets are priced at placement — later line movements never reprice them.</p>
+      <div class="ledger" id="ledger"></div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="panel">
+      <h2>Admin Control</h2>
+      <p class="help-text"><strong>Seed Data</strong> populates the KV Store with sample games and odds. <strong>Clear All Data</strong> empties it. In local dev, the KV is auto-seeded on first page load.</p>
+
+      <div class="admin-controls">
+        <button class="primary" onclick="seedData()">Seed Data</button>
+        <button class="danger" onclick="clearData()">Clear All Data</button>
+      </div>
+
+      <h3>Update Odds &amp; Scores</h3>
+      <p class="help-text">Edit any line or live game score and click the update button (or press Enter) to write it to the KV Store and broadcast the change to every connected bettor.</p>
+      <div id="admin-odds-editor"></div>
+    </div>
+  </div>
+
+  <!-- Activity Feed -->
+  <div class="activity-panel">
+    <div class="activity-header">
+      <h3>Edge Activity</h3>
+      <span class="meta">live trace of Compute handlers + Fanout publishes (newest first, last 25)</span>
+    </div>
+    <div id="activity-log" class="activity-log">
+      <div class="empty">Waiting for activity… trigger an admin action to see it here.</div>
+    </div>
+  </div>
+
+  </div><!-- /#tab-dashboard -->
+
+  <div id="tab-behind" class="tab-panel">
+
+    <div class="behind-intro">
+      <h2>What's happening behind the scenes</h2>
+      <p>
+        This page is the live X-ray of everything Fastly is doing for your browser tab.
+        Every <span class="fastly-chip compute">Compute</span> handler invocation, every
+        <span class="fastly-chip fanout">Fanout</span> push, every
+        <span class="fastly-chip kv">KV Store</span> read and write, every
+        <span class="fastly-chip config">Config Store</span> lookup — captured and replayed below.
+        The <span class="fastly-chip secret">Secret Store</span> is intentionally invisible (that's the point).
+      </p>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-card" id="stat-fanout">
+        <div class="live-dot" id="stat-fanout-dot"></div>
+        <span class="stat-chip fastly-chip fanout">Fanout</span>
+        <div class="stat-value" id="stat-fanout-count">0</div>
+        <div class="stat-label">SSE events pushed to this tab</div>
+      </div>
+      <div class="stat-card" id="stat-compute">
+        <span class="stat-chip fastly-chip compute">Compute</span>
+        <div class="stat-value" id="stat-compute-count">0</div>
+        <div class="stat-label">Edge handler invocations seen</div>
+      </div>
+      <div class="stat-card" id="stat-kv">
+        <span class="stat-chip fastly-chip kv">KV Store</span>
+        <div class="stat-value" id="stat-kv-count">0</div>
+        <div class="stat-label">Writes broadcast since you opened this tab</div>
+      </div>
+      <div class="stat-card" id="stat-session">
+        <span class="stat-chip" style="background: var(--hover-overlay); color: var(--text-muted);">Session</span>
+        <div class="stat-value" id="stat-session-time">0s</div>
+        <div class="stat-label">Connected for</div>
+      </div>
+    </div>
+
+    <div class="inspector-section">
+      <div class="inspector-header">
+        <div>
+          <h3>Edge State — what's in the stores right now</h3>
+          <div class="meta">Live JSON of every store this service touches, except the Secret Store.</div>
+        </div>
+        <button type="button" onclick="refreshStores()" title="Re-fetch /api/data">⟳ Refresh from edge</button>
+      </div>
+      <div class="stores-grid">
+        <div class="store-card">
+          <div class="store-card-head">
+            <span class="chip">KV Store</span>
+            <span class="name">games</span>
+            <span class="key">key: all_games</span>
+          </div>
+          <pre id="store-games">—</pre>
+        </div>
+        <div class="store-card">
+          <div class="store-card-head">
+            <span class="chip">KV Store</span>
+            <span class="name">odds</span>
+            <span class="key">key: all_odds</span>
+          </div>
+          <pre id="store-odds">—</pre>
+        </div>
+        <div class="store-card">
+          <div class="store-card-head">
+            <span class="chip">KV Store</span>
+            <span class="name">user_bets</span>
+            <span class="key">key: all_user_bets</span>
+          </div>
+          <pre id="store-user-bets">—</pre>
+        </div>
+        <div class="store-card">
+          <div class="store-card-head">
+            <span class="chip config">Config Store</span>
+            <span class="name">teams</span>
+            <span class="key">key: all_teams</span>
+          </div>
+          <pre id="store-teams">—</pre>
+        </div>
+      </div>
+      <div class="secrets-note">
+        <strong>fanout_secrets</strong> (Secret Store) holds the Fastly API token used to talk to Fanout's publish API.
+        It's available to the Compute handler via <code>SecretStore.get(...).plaintext()</code> but never serialized to the wire — so it
+        doesn't appear here, and there is no endpoint that returns it. That's the Secret Store contract.
+      </div>
+    </div>
+
+    <div class="inspector-section">
+      <div class="inspector-header">
+        <div>
+          <h3>Session log — everything your tab said and heard</h3>
+          <div class="meta" id="session-meta">0 events · click any row to expand the raw payload</div>
+        </div>
+        <button type="button" onclick="clearSessionLog()" title="Clear log">⌫ Clear</button>
+      </div>
+      <div class="session-log" id="session-log">
+        <div class="empty">Session log is empty. Switch to the Dashboard tab and trigger an action, or just wait — every Fanout event lands here.</div>
+      </div>
+    </div>
+
+  </div><!-- /#tab-behind -->
+
+  <!-- Bet Ticket Modal -->
+  <div id="bet-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bet-modal-title">
+      <div class="modal-header">
+        <h3 id="bet-modal-title">Bet Ticket</h3>
+        <button class="modal-close" type="button" aria-label="Close" onclick="closeBetModal()">&times;</button>
+      </div>
+
+      <div class="modal-bet-card">
+        <div class="game" id="modal-game">—</div>
+        <div class="pick" id="modal-pick">—</div>
+        <div class="line" id="modal-line">—</div>
+      </div>
+
+      <label for="modal-wager">Wager (USD)</label>
+      <input type="number" id="modal-wager" min="1" step="1" value="50" inputmode="decimal">
+
+      <div class="modal-payout">
+        <div><span class="label">To win</span><span class="value" id="modal-profit">$0.00</span></div>
+        <div><span class="label">Total payout</span><span class="value" id="modal-total">$0.00</span></div>
+      </div>
+
+      <div class="modal-disclaimer">
+        The line shown above updates in real time. Your final price is locked at the moment you click <strong>Place Bet</strong> — if the line moves before then, this ticket will refresh and your payout will recalculate.
+      </div>
+
+      <div class="modal-actions">
+        <button class="cancel" type="button" onclick="closeBetModal()">Cancel</button>
+        <button class="confirm" type="button" id="modal-confirm" onclick="confirmBet()">Place Bet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View-only Bet Detail Modal -->
+  <div id="bet-view-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bet-view-title">
+      <div class="modal-header">
+        <h3 id="bet-view-title">Bet Receipt</h3>
+        <button class="modal-close" type="button" aria-label="Close" onclick="closeBetViewModal()">&times;</button>
+      </div>
+
+      <div class="modal-bet-card">
+        <div class="game" id="view-game">—</div>
+        <div class="pick" id="view-pick">—</div>
+        <div class="line" id="view-line">—</div>
+      </div>
+
+      <div class="bet-detail-grid">
+        <div><span class="label">Wager</span><span class="value" id="view-wager">$0</span></div>
+        <div><span class="label">Locked line</span><span class="value locked" id="view-locked-line">—</span></div>
+        <div><span class="label">To win</span><span class="value locked" id="view-profit">$0.00</span></div>
+        <div><span class="label">Total payout</span><span class="value locked" id="view-total">$0.00</span></div>
+      </div>
+
+      <div id="view-placed-at" style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-bottom: 16px;">—</div>
+
+      <div class="bet-detail-note">
+        This ticket was priced at placement. Even if the line has since moved, the payout shown here is what settles.
+      </div>
+
+      <div class="modal-actions">
+        <button class="cancel" type="button" onclick="closeBetViewModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      teams: {},
+      games: {},
+      odds: {},
+      user_bets: []
+    };
+
+    // { gameId, oddId } when the bet ticket modal is open, null otherwise
+    let activeTicket = null;
+
+    // Persistent per-tab user id. Server uses this to (a) tag bets and
+    // (b) publish bet confirmations on user-<id> so other tabs don't see them.
+    // ?userId=foo on the URL pins a known id — useful for shareable demo
+    // sessions and for scripted screenshots that need to see bets seeded
+    // out-of-band.
+    const USER_ID_KEY = 'fastly_sportsbook_user_id';
+    const urlParams = new URLSearchParams(location.search);
+    const userIdOverride = urlParams.get('userId');
+    let userId;
+    if (userIdOverride && /^[a-zA-Z0-9_-]{1,64}$/.test(userIdOverride)) {
+      userId = userIdOverride;
+      localStorage.setItem(USER_ID_KEY, userId);
+    } else {
+      userId = localStorage.getItem(USER_ID_KEY);
+      if (!userId) {
+        userId = 'u-' + (crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : Math.random().toString(36).slice(2, 10));
+        localStorage.setItem(USER_ID_KEY, userId);
+      }
+    }
+
+    // ---- Theme toggle: cycles auto → light → dark → auto -------------------
+    // The bootstrap script in <head> applies the saved theme before paint.
+    // This block updates the button affordance and reacts to OS changes
+    // while in auto mode.
+    const THEME_KEY = 'fastly_sportsbook_theme';
+    const THEME_ICON = { auto: '🌓', light: '☀️', dark: '🌙' };
+    function currentTheme() {
+      return document.documentElement.dataset.theme || 'auto';
+    }
+    function syncThemeButton() {
+      const btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      const mode = currentTheme();
+      const next = mode === 'auto' ? 'light' : mode === 'light' ? 'dark' : 'auto';
+      btn.textContent = THEME_ICON[mode];
+      btn.title = `Theme: ${mode} (click for ${next})`;
+    }
+    function cycleTheme() {
+      const order = ['auto', 'light', 'dark'];
+      const next = order[(order.indexOf(currentTheme()) + 1) % order.length];
+      if (next === 'auto') {
+        delete document.documentElement.dataset.theme;
+        try { localStorage.removeItem(THEME_KEY); } catch {}
+      } else {
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem(THEME_KEY, next); } catch {}
+      }
+      syncThemeButton();
+    }
+    // When in auto mode, re-render the icon if the OS palette flips.
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+        if (currentTheme() === 'auto') syncThemeButton();
+      });
+    }
+    document.addEventListener('DOMContentLoaded', syncThemeButton);
+
+    // ---- Behind-the-scenes: tabs, stats, session log -----------------------
+    let currentTab = 'dashboard';
+    const sessionStart = Date.now();
+    const stats = { fanout: 0, compute: 0, kv: 0 };
+    const SESSION_LOG_LIMIT = 500;
+    const sessionLog = []; // newest last
+
+    function switchTab(name) {
+      currentTab = name;
+      document.querySelectorAll('.tab-button').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === name);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === `tab-${name}`);
+      });
+      if (name === 'behind') {
+        renderStores();
+        renderSessionLog();
+        renderStats();
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"]/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
+      }[c]));
+    }
+
+    // Pick label for a (type, team) pair. "Draw" bets have no team, so
+    // collapse to a bare "Draw" instead of "Draw — Draw".
+    function pickLabel(type, teamId, sep = ' — ') {
+      if (type === 'Draw') return 'Draw';
+      const name = teamId ? (state.teams[teamId]?.name || 'Unknown') : 'Unknown';
+      return `${type}${sep}${name}`;
+    }
+
+    function bumpStat(key) {
+      if (!(key in stats)) return;
+      stats[key]++;
+      if (currentTab === 'behind') {
+        const el = document.getElementById(`stat-${key}-count`);
+        if (el) {
+          el.textContent = stats[key];
+          const card = document.getElementById(`stat-${key}`);
+          if (card) {
+            card.classList.remove('pulse-flash');
+            void card.offsetWidth;
+            card.classList.add('pulse-flash');
+          }
+        }
+      }
+    }
+
+    function renderStats() {
+      document.getElementById('stat-fanout-count').textContent = stats.fanout;
+      document.getElementById('stat-compute-count').textContent = stats.compute;
+      document.getElementById('stat-kv-count').textContent = stats.kv;
+      tickSessionClock();
+    }
+
+    function tickSessionClock() {
+      const el = document.getElementById('stat-session-time');
+      if (!el) return;
+      const s = Math.floor((Date.now() - sessionStart) / 1000);
+      if (s < 60) { el.textContent = `${s}s`; return; }
+      const m = Math.floor(s / 60), r = s % 60;
+      if (m < 60) { el.textContent = `${m}m ${r}s`; return; }
+      const h = Math.floor(m / 60), mr = m % 60;
+      el.textContent = `${h}h ${mr}m`;
+    }
+    setInterval(tickSessionClock, 1000);
+
+    function addSessionEvent(entry) {
+      const full = { ts: Date.now(), ...entry };
+      sessionLog.push(full);
+      if (sessionLog.length > SESSION_LOG_LIMIT) sessionLog.shift();
+      if (currentTab === 'behind') appendSessionRow(full);
+      updateSessionMeta();
+    }
+
+    function updateSessionMeta() {
+      const meta = document.getElementById('session-meta');
+      if (meta) meta.textContent = `${sessionLog.length} events · click any row to expand the raw payload`;
+    }
+
+    function clearSessionLog() {
+      sessionLog.length = 0;
+      renderSessionLog();
+      updateSessionMeta();
+    }
+
+    function renderSessionLog() {
+      const log = document.getElementById('session-log');
+      if (!log) return;
+      log.innerHTML = '';
+      if (sessionLog.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'Session log is empty. Switch to the Dashboard tab and trigger an action, or just wait — every Fanout event lands here.';
+        log.appendChild(empty);
+        return;
+      }
+      sessionLog.forEach(e => log.appendChild(buildSessionRow(e)));
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function appendSessionRow(entry) {
+      const log = document.getElementById('session-log');
+      if (!log) return;
+      const empty = log.querySelector('.empty');
+      if (empty) empty.remove();
+      log.appendChild(buildSessionRow(entry));
+      while (log.children.length > SESSION_LOG_LIMIT) log.firstChild.remove();
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function buildPreviewText(e) {
+      if (e.previewObj !== undefined) {
+        try {
+          const compact = JSON.stringify(e.previewObj);
+          return compact.length > 200 ? compact.slice(0, 200) + '…' : compact;
+        } catch { return ''; }
+      }
+      if (e.previewText) return e.previewText;
+      return '';
+    }
+
+    function colorizeJsonPreview(s) {
+      // Very small syntactic colorizer for the one-line preview.
+      return escapeHtml(s)
+        .replace(/&quot;([^&]+?)&quot;:/g, '<span class="k">&quot;$1&quot;</span>:')
+        .replace(/:\s*&quot;([^&]*?)&quot;/g, ': <span class="s">&quot;$1&quot;</span>')
+        .replace(/:\s*(-?\d+(?:\.\d+)?)/g, ': <span class="n">$1</span>');
+    }
+
+    function buildSessionRow(e) {
+      const row = document.createElement('div');
+      const sev = e.severity || (e.direction === 'in' ? 'ok' : '');
+      const isPublish = e.kind === 'sse';
+      const cls = [
+        'session-row',
+        e.direction,
+        sev,
+        isPublish ? 'publish' : '',
+      ].filter(Boolean).join(' ');
+      row.className = cls;
+
+      const ts = new Date(e.ts).toLocaleTimeString([], { hour12: false });
+      const arrow = isPublish
+        ? '📡'
+        : e.direction === 'out' ? '→' : e.direction === 'in' ? '←' : '•';
+
+      const chip   = e.chip   ? `<span class="fastly-chip ${e.chip}">${e.chip === 'kv' ? 'KV' : e.chip}</span> ` : '';
+      const method = e.method ? `<span class="badge method">${e.method}</span>` : '';
+      const status = (e.status != null) ? `<span class="badge status">${e.status}</span>` : '';
+
+      row.innerHTML = `
+        <span class="session-ts">${ts}</span>
+        <span class="session-arrow">${arrow}</span>
+        <span class="session-summary">${chip}${method}${status}${escapeHtml(e.summary || '')}</span>
+      `;
+
+      const previewText = buildPreviewText(e);
+      if (previewText) {
+        const preview = document.createElement('span');
+        preview.className = 'session-preview';
+        if (e.previewObj !== undefined) {
+          preview.innerHTML = colorizeJsonPreview(previewText);
+        } else {
+          preview.innerHTML = `<span class="p">${escapeHtml(previewText)}</span>`;
+        }
+        row.appendChild(preview);
+      }
+
+      if (e.detail) {
+        const detail = document.createElement('pre');
+        detail.className = 'session-detail';
+        detail.hidden = true;
+        detail.textContent = e.detail;
+        row.appendChild(detail);
+        row.addEventListener('click', () => { detail.hidden = !detail.hidden; });
+      } else {
+        row.style.cursor = 'default';
+      }
+      return row;
+    }
+
+    function tryParseJson(s) {
+      if (typeof s !== 'string' || !s) return undefined;
+      const t = s.trim();
+      if (!(t.startsWith('{') || t.startsWith('['))) return undefined;
+      try { return JSON.parse(t); } catch { return undefined; }
+    }
+
+    // Wrap fetch so every browser→edge call (a) carries the tab's X-User-Id
+    // and (b) produces both the outbound and inbound rows in the session log.
+    // Anything that hits the edge should go through here, not raw fetch().
+    async function loggedFetch(url, opts = {}) {
+      const method = (opts.method || 'GET').toUpperCase();
+      const bodyText = typeof opts.body === 'string' ? opts.body : null;
+      opts.headers = { ...(opts.headers || {}), 'X-User-Id': userId };
+      const t0 = Date.now();
+      addSessionEvent({
+        direction: 'out',
+        kind: 'http-request',
+        chip: 'compute',
+        method,
+        summary: `Browser → Compute handler: ${url}`,
+        previewObj: tryParseJson(bodyText),
+        previewText: bodyText ? undefined : '(no request body)',
+        detail: bodyText
+          ? `POST ${url}\n\nRequest body:\n${bodyText}`
+          : `${method} ${url}\n\n(no request body)`,
+      });
+      try {
+        const res = await fetch(url, opts);
+        const ms = Date.now() - t0;
+        let bodyPreview = '';
+        try { bodyPreview = await res.clone().text(); } catch {}
+        const fullBody = bodyPreview.length > 4000 ? bodyPreview.slice(0, 4000) + '\n… [truncated]' : bodyPreview;
+        const severity = res.status >= 500 ? 'err' : res.status >= 400 ? 'warn' : 'ok';
+        addSessionEvent({
+          direction: 'in',
+          kind: 'http-response',
+          chip: 'compute',
+          severity,
+          status: res.status,
+          summary: `Compute handler returned ${res.status} · ${url} · ${ms}ms`,
+          previewObj: tryParseJson(bodyPreview),
+          previewText: bodyPreview ? undefined : '(empty body)',
+          detail: `HTTP ${res.status} (${ms}ms)\n\n${fullBody || '(empty body)'}`,
+        });
+        return res;
+      } catch (err) {
+        const ms = Date.now() - t0;
+        addSessionEvent({
+          direction: 'in',
+          kind: 'http-error',
+          chip: 'compute',
+          severity: 'err',
+          summary: `${method} ${url} threw · ${ms}ms`,
+          previewText: String(err && err.message || err),
+          detail: String((err && err.stack) || err),
+        });
+        throw err;
+      }
+    }
+
+    function refreshStores() {
+      loadData(); // /api/data fetch will log itself, and triggers renderStores via the update path
+    }
+
+    function renderStores() {
+      const set = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = JSON.stringify(val ?? null, null, 2);
+      };
+      set('store-games', state.games);
+      set('store-odds', state.odds);
+      set('store-user-bets', state.user_bets);
+      set('store-teams', state.teams);
+    }
+    // ------------------------------------------------------------------------
+
+    // Multi-channel SSE subscription. The connection is reopened whenever the
+    // set of subscribed game channels changes (e.g. after a Seed brings in
+    // games that weren't here at page load). The user-<id> channel is private
+    // to this tab and is what bet confirmations land on.
+    let evtSource = null;
+    let subscribedChannels = [];
+    const statusEl = document.getElementById('status');
+
+    function buildChannels() {
+      const games = Object.keys(state.games || {});
+      return ['global', `user-${userId}`, ...games.map(id => `game-${id}`)];
+    }
+
+    function sameSet(a, b) {
+      if (a.length !== b.length) return false;
+      const sa = new Set(a);
+      for (const x of b) if (!sa.has(x)) return false;
+      return true;
+    }
+
+    function describeChannel(c) {
+      if (c === 'global') return 'lifecycle + activity (everyone)';
+      if (c.startsWith('user-')) return 'private bet confirmations (this tab only)';
+      if (c.startsWith('game-')) return `odds + score updates for ${c.slice('game-'.length)}`;
+      return 'custom channel';
+    }
+
+    function openStream() {
+      const channels = buildChannels();
+      if (evtSource && sameSet(subscribedChannels, channels)) return;
+
+      const prev = new Set(subscribedChannels);
+      const next = new Set(channels);
+      const added = channels.filter(c => !prev.has(c));
+      const removed = subscribedChannels.filter(c => !next.has(c));
+
+      if (evtSource) {
+        evtSource.close();
+        console.log('[Fanout] Closing SSE stream to re-subscribe', {
+          previous: subscribedChannels,
+          next: channels,
+          added,
+          removed,
+        });
+        addSessionEvent({
+          direction: 'system',
+          chip: 'fanout',
+          summary: `Closing SSE — game list changed, resubscribing`,
+          previewText: `was: ${subscribedChannels.join(', ')}`,
+          detail: `Previous channels (${subscribedChannels.length}):\n  ${subscribedChannels.join('\n  ')}\n\nNext channels (${channels.length}):\n  ${channels.join('\n  ')}\n\nAdded (${added.length}): ${added.join(', ') || '—'}\nRemoved (${removed.length}): ${removed.join(', ') || '—'}`,
+        });
+      } else {
+        // First connect — every channel is "added".
+        added.splice(0, added.length, ...channels);
+      }
+
+      subscribedChannels = channels;
+      const qs = '?channels=' + encodeURIComponent(channels.join(','));
+
+      console.log(`[Fanout] Subscribing to ${channels.length} channel(s) via SSE:`, channels);
+      addSessionEvent({
+        direction: 'out',
+        chip: 'compute',
+        method: 'GET',
+        summary: `Browser → Compute handler: /stream (will Fanout-handoff, ${channels.length} channels)`,
+        previewText: channels.join(', '),
+        detail: `GET /stream${qs}\n\nCompute will inspect this request, see no Grip-Sig, and call createFanoutHandoff(request, "self"). Fanout then upgrades the connection into a GRIP-managed SSE stream subscribed to the listed channels.\n\nSubscribed channels (${channels.length}):\n${channels.map(c => `  • ${c}  — ${describeChannel(c)}`).join('\n')}`,
+      });
+
+      // One row per added channel so the session log clearly shows the
+      // browser opting in to each Fanout channel individually.
+      added.forEach(c => {
+        console.log(`[Fanout] → subscribed channel "${c}"  (${describeChannel(c)})`);
+        addSessionEvent({
+          direction: 'system',
+          chip: 'fanout',
+          summary: `Subscribed: ${c}`,
+          previewText: describeChannel(c),
+        });
+      });
+
+      evtSource = new EventSource('/stream' + qs);
+      evtSource.onopen = onStreamOpen;
+      evtSource.onerror = onStreamError;
+      evtSource.onmessage = onStreamMessage;
+    }
+
+    function onStreamOpen() {
+      statusEl.textContent = 'Connected (Fanout)';
+      statusEl.className = 'connected';
+      const dot = document.getElementById('stat-fanout-dot');
+      if (dot) dot.classList.remove('off');
+      addSessionEvent({
+        direction: 'system',
+        chip: 'fanout',
+        summary: `SSE open — Fanout pushing on ${subscribedChannels.length} channels`,
+        previewText: subscribedChannels.join(', '),
+      });
+    }
+
+    function onStreamError() {
+      statusEl.textContent = 'Disconnected';
+      statusEl.className = 'disconnected';
+      const dot = document.getElementById('stat-fanout-dot');
+      if (dot) dot.classList.add('off');
+      addSessionEvent({
+        direction: 'system',
+        severity: 'err',
+        summary: 'SSE connection dropped (browser will auto-reconnect)',
+      });
+    }
+
+    const onStreamMessage = (e) => {
+      const msg = JSON.parse(e.data);
+      console.log("Fanout Event:", msg);
+      bumpStat('fanout');
+      if (msg.type === 'activity') bumpStat('compute');
+      if (msg.type && msg.type !== 'activity') bumpStat('kv');
+
+      const isActivity = msg.type === 'activity';
+      const channel = msg._channel || 'global';
+      const summary = isActivity
+        ? `Compute trace via Fanout · ${msg.method} ${msg.endpoint} → ${msg.status} · publish ${msg.publishMs}ms / total ${msg.totalMs}ms`
+        : `Fanout pushed "${msg.type}" → SSE channel "${channel}"`;
+
+      // For data events, strip type and _channel from the preview so the
+      // payload (the *what was sent*) reads clean — both are already in the
+      // summary.
+      const { type: _t, _channel: _c, ...rest } = msg;
+      const previewObj = isActivity
+        ? { endpoint: msg.endpoint, status: msg.status, detail: msg.detail, publishMs: msg.publishMs, totalMs: msg.totalMs }
+        : rest;
+
+      addSessionEvent({
+        direction: 'in',
+        kind: 'sse',
+        chip: 'fanout',
+        severity: 'ok',
+        summary,
+        previewObj,
+        detail: JSON.stringify(msg, null, 2),
+      });
+      if (currentTab === 'behind') renderStores();
+
+      if (msg.type === 'seed') {
+        state = msg.data;
+        renderGames();
+        renderAdminOdds();
+        renderLedger();
+        closeBetModal();
+        // New games may have appeared — re-subscribe with the updated channel set.
+        openStream();
+      } else if (msg.type === 'clear') {
+        state.games = {};
+        state.odds = {};
+        state.user_bets = [];
+        renderGames();
+        renderAdminOdds();
+        renderLedger();
+        closeBetModal();
+        openStream();
+      } else if (msg.type === 'odd_update') {
+        // Flash the bettor button
+        const btn = document.getElementById(`odd-btn-${msg.oddId}`);
+        if(btn) {
+          const lineEl = btn.querySelector('.line-val');
+          lineEl.textContent = msg.newLine;
+          btn.classList.remove('line-update');
+          void btn.offsetWidth;
+          btn.classList.add('line-update');
+        }
+        // Update local state
+        if (state.odds[msg.gameId]) {
+          const odd = state.odds[msg.gameId].find(o => o.id === msg.oddId);
+          if (odd) odd.line = msg.newLine;
+        }
+        // Refresh the admin input unless the user is mid-edit
+        const input = document.getElementById(`admin-odd-input-${msg.oddId}`);
+        if (input && document.activeElement !== input) {
+          input.value = msg.newLine;
+          input.classList.remove('dirty');
+        }
+        // If the bet ticket is showing this odd, refresh it (with a flash)
+        if (activeTicket && activeTicket.gameId === msg.gameId && activeTicket.oddId === msg.oddId) {
+          renderBetModal(true);
+        }
+      } else if (msg.type === 'new_bet') {
+        addBet(msg.bet);
+      } else if (msg.type === 'activity') {
+        addActivity(msg);
+      } else if (msg.type === 'score_update') {
+        if (state.games[msg.gameId]) state.games[msg.gameId].score = msg.score;
+        // Bettor card: flash the score
+        const scoreEl = document.getElementById(`game-score-${msg.gameId}`);
+        if (scoreEl) {
+          scoreEl.textContent = msg.score;
+          scoreEl.classList.remove('line-update');
+          void scoreEl.offsetWidth;
+          scoreEl.classList.add('line-update');
+        }
+        // Admin Live editor: refresh the home/away inputs unless mid-edit
+        const homeInput = document.getElementById(`admin-score-home-${msg.gameId}`);
+        const awayInput = document.getElementById(`admin-score-away-${msg.gameId}`);
+        if (homeInput && awayInput) {
+          const [h, a] = parseScore(msg.score);
+          const row = homeInput.closest('.admin-score-row');
+          if (document.activeElement !== homeInput) {
+            homeInput.value = h;
+            homeInput.dataset.original = String(h);
+            homeInput.classList.remove('dirty');
+          }
+          if (document.activeElement !== awayInput) {
+            awayInput.value = a;
+            awayInput.dataset.original = String(a);
+            awayInput.classList.remove('dirty');
+          }
+          if (document.activeElement !== homeInput && document.activeElement !== awayInput) {
+            const btn = row?.querySelector('button');
+            if (btn) btn.disabled = true;
+          }
+        }
+        // Admin read-only display (Upcoming/Final) — shouldn't normally fire,
+        // but keep in sync if a Live game later becomes Final.
+        const display = document.getElementById(`admin-score-display-${msg.gameId}`);
+        if (display) display.textContent = msg.score;
+      }
+    };
+
+    // Load initial data
+    async function loadData() {
+      const res = await loggedFetch('/api/data');
+      if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        const msg = `GET /api/data failed: HTTP ${res.status} ${body || '(empty body)'}`;
+        console.error(msg);
+        document.getElementById('games-container').innerHTML =
+          `<p style="color: var(--danger)">${msg.replace(/</g, '&lt;')}</p>`;
+        return;
+      }
+      state = await res.json();
+      renderGames();
+      renderAdminOdds();
+      renderLedger();
+      if (currentTab === 'behind') renderStores();
+      // (Re)subscribe to the channels relevant to this user + the games now in view.
+      openStream();
+    }
+
+    function renderGames() {
+      const container = document.getElementById('games-container');
+      container.innerHTML = '';
+      
+      const games = Object.values(state.games || {});
+      if (games.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted)">No games active. Admin can seed data.</p>';
+        return;
+      }
+
+      games.forEach(g => {
+        const home = state.teams[g.home]?.name || 'Unknown';
+        const away = state.teams[g.away]?.name || 'Unknown';
+        
+        const card = document.createElement('div');
+        card.className = 'game-card';
+        card.innerHTML = `
+          <div class="game-header">
+            <div>
+              <div class="status">${g.status}</div>
+              <div class="team">${home} vs ${away}</div>
+            </div>
+            <div class="score" id="game-score-${g.id}">${g.score}</div>
+          </div>
+          <div class="odds-list" id="odds-container-${g.id}"></div>
+        `;
+        container.appendChild(card);
+
+        // Render odds
+        const oddsContainer = document.getElementById(`odds-container-${g.id}`);
+        const gameOdds = state.odds[g.id] || [];
+        gameOdds.forEach(o => {
+          const btn = document.createElement('button');
+          btn.className = 'odd-btn';
+          btn.id = `odd-btn-${o.id}`;
+          btn.innerHTML = `<span class="type">${pickLabel(o.type, o.team, ' - ')}</span><span class="line-val">${o.line}</span>`;
+          btn.onclick = () => placeBet(g.id, o.id);
+          oddsContainer.appendChild(btn);
+        });
+      });
+    }
+
+    function renderAdminOdds() {
+      const editor = document.getElementById('admin-odds-editor');
+      editor.innerHTML = '';
+
+      const games = Object.values(state.games || {});
+      if (games.length === 0) {
+        editor.innerHTML = '<p class="admin-odds-empty">Seed data to start editing odds.</p>';
+        return;
+      }
+
+      games.forEach(g => {
+        const home = state.teams[g.home]?.name || 'Unknown';
+        const away = state.teams[g.away]?.name || 'Unknown';
+        const gameOdds = state.odds[g.id] || [];
+        const statusClass =
+          g.status === 'Live' ? 'status-live'
+          : g.status === 'Final' ? 'status-final'
+          : 'status-upcoming';
+
+        const card = document.createElement('div');
+        card.className = 'admin-odds-game';
+        card.innerHTML = `<h4>${home} vs ${away}</h4>`;
+
+        const scoreRow = document.createElement('div');
+        scoreRow.className = 'admin-score-row';
+
+        if (g.status === 'Live') {
+          const [curHome, curAway] = parseScore(g.score);
+          scoreRow.innerHTML = `
+            <div class="label-cell">Score<span class="${statusClass}">${g.status}</span></div>
+            <div class="score-cell">
+              <div class="team-label" title="${home}">${home}</div>
+              <input type="number" min="0" step="1" id="admin-score-home-${g.id}" value="${curHome}" data-original="${curHome}">
+            </div>
+            <div class="dash">–</div>
+            <div class="score-cell">
+              <div class="team-label" title="${away}">${away}</div>
+              <input type="number" min="0" step="1" id="admin-score-away-${g.id}" value="${curAway}" data-original="${curAway}">
+            </div>
+            <button type="button" disabled>Update Score</button>
+          `;
+          const homeInput = scoreRow.querySelector(`#admin-score-home-${g.id}`);
+          const awayInput = scoreRow.querySelector(`#admin-score-away-${g.id}`);
+          const scoreButton = scoreRow.querySelector('button');
+          const onEdit = () => {
+            const homeChanged = homeInput.value !== homeInput.dataset.original;
+            const awayChanged = awayInput.value !== awayInput.dataset.original;
+            homeInput.classList.toggle('dirty', homeChanged);
+            awayInput.classList.toggle('dirty', awayChanged);
+            const valid = isNonNegInt(homeInput.value) && isNonNegInt(awayInput.value);
+            scoreButton.disabled = !(homeChanged || awayChanged) || !valid;
+          };
+          homeInput.addEventListener('input', onEdit);
+          awayInput.addEventListener('input', onEdit);
+          const submit = () => {
+            if (!scoreButton.disabled) pushScore(g.id, homeInput, awayInput, scoreButton);
+          };
+          homeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+          awayInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+          scoreButton.addEventListener('click', submit);
+        } else {
+          scoreRow.innerHTML = `
+            <div class="label-cell">Score<span class="${statusClass}">${g.status}</span></div>
+            <div class="readonly-score" id="admin-score-display-${g.id}">${g.score}</div>
+            <button type="button" disabled title="Only Live games can be updated">Update Score</button>
+          `;
+        }
+        card.appendChild(scoreRow);
+
+        gameOdds.forEach(o => {
+          const row = document.createElement('div');
+          row.className = 'admin-odds-row';
+          row.innerHTML = `
+            <div class="admin-odds-label">${pickLabel(o.type, o.team)}</div>
+            <input type="text" id="admin-odd-input-${o.id}" value="${o.line}" data-original="${o.line}">
+            <button type="button" data-game="${g.id}" data-odd="${o.id}" disabled>Update Odds</button>
+          `;
+
+          const input = row.querySelector('input');
+          const button = row.querySelector('button');
+
+          input.addEventListener('input', () => {
+            const changed = input.value !== input.dataset.original;
+            input.classList.toggle('dirty', changed);
+            button.disabled = !changed || input.value.trim() === '';
+          });
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !button.disabled) pushOddUpdate(g.id, o.id, input);
+          });
+          button.addEventListener('click', () => pushOddUpdate(g.id, o.id, input));
+
+          card.appendChild(row);
+        });
+
+        editor.appendChild(card);
+      });
+    }
+
+    function parseScore(s) {
+      const m = String(s || '').match(/(-?\d+)\s*-\s*(-?\d+)/);
+      return m ? [parseInt(m[1], 10), parseInt(m[2], 10)] : [0, 0];
+    }
+
+    function isNonNegInt(v) {
+      const n = Number(v);
+      return Number.isInteger(n) && n >= 0 && String(v).trim() !== '';
+    }
+
+    async function pushScore(gameId, homeInput, awayInput, button) {
+      const home = parseInt(homeInput.value, 10);
+      const away = parseInt(awayInput.value, 10);
+      if (!Number.isInteger(home) || !Number.isInteger(away) || home < 0 || away < 0) return;
+      button.disabled = true;
+
+      const res = await loggedFetch('/api/score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ gameId, home, away })
+      });
+
+      if (res.ok) {
+        homeInput.dataset.original = String(home);
+        awayInput.dataset.original = String(away);
+        homeInput.classList.remove('dirty');
+        awayInput.classList.remove('dirty');
+      } else {
+        button.disabled = false;
+        alert('Failed to update score');
+      }
+    }
+
+    async function pushOddUpdate(gameId, oddId, input) {
+      const newLine = input.value.trim();
+      if (!newLine) return;
+      const button = input.parentElement.querySelector('button');
+      button.disabled = true;
+
+      const res = await loggedFetch('/api/odds', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ gameId, oddId, newLine })
+      });
+
+      if (res.ok) {
+        input.dataset.original = newLine;
+        input.classList.remove('dirty');
+      } else {
+        button.disabled = false;
+        alert('Failed to update odd');
+      }
+    }
+
+    function renderLedger() {
+      const ledger = document.getElementById('ledger');
+      ledger.innerHTML = '';
+      if(!state.user_bets || state.user_bets.length === 0) {
+        ledger.innerHTML = '<p style="color: var(--text-muted)">No bets placed yet.</p>';
+        return;
+      }
+
+      state.user_bets.forEach(b => {
+        const item = document.createElement('div');
+        item.className = 'ledger-item';
+        item.setAttribute('role', 'button');
+        item.setAttribute('tabindex', '0');
+        item.title = 'View bet receipt';
+
+        // Render from the bet's snapshot (locked at placement time), not the live odds.
+        const oddText = b.type ? `${pickLabel(b.type, b.team, ' ')} @ ${b.line}` : 'Unknown';
+
+        item.innerHTML = `
+          <span>${oddText}</span>
+          <span class="amount">$${b.amount}</span>
+        `;
+        item.addEventListener('click', () => openBetViewModal(b.id));
+        item.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBetViewModal(b.id); }
+        });
+        ledger.appendChild(item);
+      });
+    }
+
+    function openBetViewModal(betId) {
+      const bet = (state.user_bets || []).find(b => b.id === betId);
+      if (!bet) return;
+      const game = state.games[bet.gameId];
+      const home = state.teams[game?.home]?.name || 'Unknown';
+      const away = state.teams[game?.away]?.name || 'Unknown';
+      const { profit, total } = calcPayout(bet.line, bet.amount);
+
+      document.getElementById('view-game').textContent = game ? `${home} vs ${away}` : '(game no longer in state)';
+      document.getElementById('view-pick').textContent = pickLabel(bet.type, bet.team);
+      document.getElementById('view-line').textContent = bet.line;
+      document.getElementById('view-wager').textContent = fmtUSD(bet.amount);
+      document.getElementById('view-locked-line').textContent = bet.line;
+      document.getElementById('view-profit').textContent = fmtUSD(profit);
+      document.getElementById('view-total').textContent = fmtUSD(total);
+      document.getElementById('view-placed-at').textContent =
+        bet.timestamp ? `Placed ${new Date(bet.timestamp).toLocaleString()}` : '';
+
+      document.getElementById('bet-view-modal').hidden = false;
+    }
+
+    function closeBetViewModal() {
+      const m = document.getElementById('bet-view-modal');
+      if (m) m.hidden = true;
+    }
+
+    function addBet(bet) {
+      if (!state.user_bets) state.user_bets = [];
+      if (state.user_bets.some(b => b.id === bet.id)) return;
+      state.user_bets.unshift(bet);
+      renderLedger();
+    }
+
+    const ACTIVITY_LIMIT = 25;
+    function addActivity(a) {
+      const log = document.getElementById('activity-log');
+      if (!log) return;
+      const empty = log.querySelector('.empty');
+      if (empty) empty.remove();
+
+      const cls = a.status >= 500 ? 'err' : a.status >= 400 ? 'warn' : 'ok';
+      const ts = new Date(a.ts || Date.now()).toLocaleTimeString([], { hour12: false });
+      const latencyHtml = a.publishMs > 0
+        ? `${a.totalMs}ms <span class="pub">(publish ${a.publishMs}ms)</span>`
+        : `${a.totalMs}ms`;
+
+      const row = document.createElement('div');
+      row.className = `activity-row ${cls}`;
+      row.innerHTML = `
+        <span class="ts">${ts}</span>
+        <span class="ep">${a.method}</span>
+        <span class="det" title="${a.endpoint} — ${a.detail || ''}"><span class="status-code">${a.status}</span> ${a.endpoint} · ${a.detail || ''}</span>
+        <span class="lat">${latencyHtml}</span>
+      `;
+      log.prepend(row);
+
+      while (log.children.length > ACTIVITY_LIMIT) log.lastChild.remove();
+    }
+
+    function calcPayout(line, wager) {
+      const n = parseFloat(String(line).replace('+', ''));
+      if (!isFinite(n) || !isFinite(wager) || wager <= 0) return { profit: 0, total: 0 };
+      const profit = n < 0 ? wager * (100 / Math.abs(n)) : wager * (n / 100);
+      return { profit, total: profit + wager };
+    }
+
+    function fmtUSD(n) {
+      return '$' + n.toFixed(2);
+    }
+
+    function currentOdd() {
+      if (!activeTicket) return null;
+      return state.odds[activeTicket.gameId]?.find(o => o.id === activeTicket.oddId) || null;
+    }
+
+    function openBetModal(gameId, oddId) {
+      activeTicket = { gameId, oddId };
+      const modal = document.getElementById('bet-modal');
+      modal.hidden = false;
+      renderBetModal(false);
+      const wager = document.getElementById('modal-wager');
+      wager.focus();
+      wager.select();
+    }
+
+    function closeBetModal() {
+      activeTicket = null;
+      const modal = document.getElementById('bet-modal');
+      if (modal) modal.hidden = true;
+      const confirm = document.getElementById('modal-confirm');
+      if (confirm) {
+        confirm.disabled = false;
+        confirm.textContent = 'Place Bet';
+      }
+    }
+
+    function renderBetModal(flashLine) {
+      const odd = currentOdd();
+      if (!odd) { closeBetModal(); return; }
+      const game = state.games[activeTicket.gameId];
+      const home = state.teams[game?.home]?.name || 'Unknown';
+      const away = state.teams[game?.away]?.name || 'Unknown';
+
+      document.getElementById('modal-game').textContent = `${home} vs ${away}`;
+      document.getElementById('modal-pick').textContent = pickLabel(odd.type, odd.team);
+
+      const lineEl = document.getElementById('modal-line');
+      lineEl.textContent = odd.line;
+      if (flashLine) {
+        lineEl.classList.remove('changed');
+        void lineEl.offsetWidth;
+        lineEl.classList.add('changed');
+      }
+
+      updateModalPayout();
+    }
+
+    function updateModalPayout() {
+      const odd = currentOdd();
+      if (!odd) return;
+      const wager = parseFloat(document.getElementById('modal-wager').value);
+      const { profit, total } = calcPayout(odd.line, wager);
+      document.getElementById('modal-profit').textContent = fmtUSD(profit);
+      document.getElementById('modal-total').textContent = fmtUSD(total);
+      document.getElementById('modal-confirm').disabled = !(wager > 0);
+    }
+
+    async function confirmBet() {
+      if (!activeTicket) return;
+      const wager = parseFloat(document.getElementById('modal-wager').value);
+      if (!(wager > 0)) return;
+
+      const confirm = document.getElementById('modal-confirm');
+      confirm.disabled = true;
+      confirm.textContent = 'Placing…';
+
+      const { gameId, oddId } = activeTicket;
+      const res = await loggedFetch('/api/bet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ gameId, oddId, amount: wager })
+      });
+
+      if (!res.ok) {
+        confirm.disabled = false;
+        confirm.textContent = 'Place Bet';
+        alert('Failed to place bet — the odd may have been cleared.');
+        return;
+      }
+      const { bet } = await res.json();
+      addBet(bet);
+      closeBetModal();
+    }
+
+    function placeBet(gameId, oddId) {
+      openBetModal(gameId, oddId);
+    }
+
+    // Modal interactions: wager edits → recompute, ESC → close, backdrop click → close
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('modal-wager').addEventListener('input', updateModalPayout);
+      document.getElementById('bet-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'bet-modal') closeBetModal();
+      });
+      document.getElementById('bet-view-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'bet-view-modal') closeBetViewModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (activeTicket) closeBetModal();
+        const viewModal = document.getElementById('bet-view-modal');
+        if (viewModal && !viewModal.hidden) closeBetViewModal();
+      });
+    });
+
+    async function seedData() {
+      await loggedFetch('/api/seed', { method: 'POST' });
+    }
+
+    async function clearData() {
+      await loggedFetch('/api/clear', { method: 'POST' });
+    }
+
+    // Init: honour ?tab=behind on the URL so the second tab is bookmarkable
+    // and reachable from headless captures.
+    const initialTab = urlParams.get('tab');
+    if (initialTab === 'behind' || initialTab === 'dashboard') {
+      document.addEventListener('DOMContentLoaded', () => switchTab(initialTab));
+    }
+    loadData();
+  </script>
+</body>
+</html>

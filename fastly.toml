@@ -1,0 +1,59 @@
+# This file describes a Fastly Compute package. To learn more visit:
+# https://www.fastly.com/documentation/reference/compute/fastly-toml
+
+authors = ["Drew Michael <dmichael@fastly.com>"]
+description = "Real-time Sports Betting Simulator with Fastly Fanout and KV Store"
+language = "javascript"
+manifest_version = 3
+name = "fastly-fanout-sports-betting"
+service_id = ""
+
+[local_server]
+
+  [local_server.backends]
+
+    [local_server.backends.fastly_api]
+      url = "https://api.fastly.com"
+
+    [local_server.backends.pushpin_publish]
+      url = "http://127.0.0.1:5561"
+
+    [local_server.backends.self]
+      url = "http://127.0.0.1:7676"
+
+  [local_server.config_stores]
+
+    [local_server.config_stores.teams]
+      file = "local_stores/teams.json"
+      format = "json"
+
+  [local_server.kv_stores]
+
+    [local_server.kv_stores.games]
+      file = "local_stores/games.json"
+      format = "json"
+
+    [local_server.kv_stores.odds]
+      file = "local_stores/odds.json"
+      format = "json"
+
+    [local_server.kv_stores.user_bets]
+      file = "local_stores/user_bets.json"
+      format = "json"
+
+  [local_server.secret_stores]
+
+    [local_server.secret_stores.fanout_secrets]
+      file = "fanout_secrets.json"
+      format = "json"
+
+[setup]
+
+  [setup.backends]
+
+    [setup.backends.fastly_api]
+      address = "api.fastly.com"
+      port = 443
+
+    [setup.backends.self]
+      port = 443
