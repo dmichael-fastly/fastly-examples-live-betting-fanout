@@ -271,15 +271,6 @@ describe('Router', () => {
     }
   });
 
-  it('POST /api/clear empties dynamic KV entries', async () => {
-    await post('/api/seed');
-    const res = await post('/api/clear');
-    expect(res.status).toBe(200);
-    expect(JSON.parse(kvStore.get('games:all_games'))).toEqual({});
-    expect(JSON.parse(kvStore.get('odds:all_odds'))).toEqual({});
-    expect(JSON.parse(kvStore.get('user_bets:all_user_bets'))).toEqual([]);
-  });
-
   it('POST /api/odds publishes to the per-game Fanout channel', async () => {
     await post('/api/seed');
     global.fetch.mockClear();

@@ -69,6 +69,9 @@ async function publishFanout(channel, data) {
     body,
     backend,
   });
+  if (!res.ok) {
+    console.error(`Fanout publish to ${channel} failed: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+  }
   return { ok: res.ok, ms: Date.now() - t0 };
 }
 
@@ -269,22 +272,6 @@ async function routeRequest(event) {
       endpoint: '/api/seed', method: 'POST', status: 200,
       totalMs: Date.now() - t0, publishMs: pub.ms,
       detail: 'Wrote 3 KV entries; broadcast full state',
-    });
-    return json({ success: true });
-  }
-
-  if (url.pathname === '/api/clear' && request.method === 'POST') {
-    const t0 = Date.now();
-    await Promise.all([
-      writeKV('games', {}),
-      writeKV('odds', {}),
-      writeKV('user_bets', []),
-    ]);
-    const pub = await publishFanout('global', { type: 'clear' });
-    await publishActivity({
-      endpoint: '/api/clear', method: 'POST', status: 200,
-      totalMs: Date.now() - t0, publishMs: pub.ms,
-      detail: 'Emptied games/odds/user_bets',
     });
     return json({ success: true });
   }

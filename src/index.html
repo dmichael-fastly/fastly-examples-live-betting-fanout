@@ -1100,11 +1100,10 @@
     <!-- Admin Panel -->
     <div class="panel">
       <h2>Admin Control</h2>
-      <p class="help-text"><strong>Seed Data</strong> populates the KV Store with sample games and odds. <strong>Clear All Data</strong> empties it. In local dev, the KV is auto-seeded on first page load.</p>
+      <p class="help-text"><strong>Reset Data</strong> restores the KV Store to the sample games and odds and empties the bet ledger. In local dev, the KV is auto-seeded on first page load.</p>
 
       <div class="admin-controls">
-        <button class="primary" onclick="seedData()">Seed Data</button>
-        <button class="danger" onclick="clearData()">Clear All Data</button>
+        <button class="danger" onclick="resetData()">Reset Data</button>
       </div>
 
       <h3>Update Odds &amp; Scores</h3>
@@ -1778,15 +1777,6 @@
         closeBetModal();
         // New games may have appeared — re-subscribe with the updated channel set.
         openStream();
-      } else if (msg.type === 'clear') {
-        state.games = {};
-        state.odds = {};
-        state.user_bets = [];
-        renderGames();
-        renderAdminOdds();
-        renderLedger();
-        closeBetModal();
-        openStream();
       } else if (msg.type === 'odd_update') {
         // Flash the bettor button
         const btn = document.getElementById(`odd-btn-${msg.oddId}`);
@@ -1880,7 +1870,7 @@
       
       const games = Object.values(state.games || {});
       if (games.length === 0) {
-        container.innerHTML = '<p style="color: var(--text-muted)">No games active. Admin can seed data.</p>';
+        container.innerHTML = '<p style="color: var(--text-muted)">No games active. Admin can reset data.</p>';
         return;
       }
 
@@ -1922,7 +1912,7 @@
 
       const games = Object.values(state.games || {});
       if (games.length === 0) {
-        editor.innerHTML = '<p class="admin-odds-empty">Seed data to start editing odds.</p>';
+        editor.innerHTML = '<p class="admin-odds-empty">Reset data to start editing odds.</p>';
         return;
       }
 
@@ -2273,12 +2263,8 @@
       });
     });
 
-    async function seedData() {
+    async function resetData() {
       await loggedFetch('/api/seed', { method: 'POST' });
-    }
-
-    async function clearData() {
-      await loggedFetch('/api/clear', { method: 'POST' });
     }
 
     // Init: honour ?tab=behind on the URL so the second tab is bookmarkable

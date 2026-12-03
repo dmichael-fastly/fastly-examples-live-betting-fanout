@@ -59,7 +59,7 @@ Teams are read straight out of the **Config Store** on each request — they're 
 
 | Channel | Carries | Who subscribes |
 | :--- | :--- | :--- |
-| `global` | Lifecycle events (`seed`, `clear`) and the activity trace | Every connected tab |
+| `global` | Lifecycle events (`seed`) and the activity trace | Every connected tab |
 | `game-<gameId>` | `odd_update`, `score_update` for that one game | Only tabs that have the game on screen |
 | `user-<userId>` | `new_bet` confirmations for that one bettor | Only the bettor who placed the bet |
 
@@ -83,7 +83,7 @@ Open `http://127.0.0.1:7676` in two browser windows. The first page load auto-se
 
 The 🌓 button in the header cycles through **auto → light → dark → auto**. Auto follows `prefers-color-scheme`; the explicit choices override it and persist in `localStorage`. Native scrollbars and form chrome flip via `color-scheme` so they match the palette.
 
-> **Auto-seed (local only):** The CLI's local KV Store doesn't persist across restarts. To make the demo usable without an extra click, `/api/data` checks whether the `games` KV is empty *and* `FASTLY_HOSTNAME === 'localhost'` (the canonical local sentinel under Viceroy); if both are true, it seeds. In production (real POP hostname), auto-seed never fires — data lifecycle stays explicit, driven by the **Seed Data** / **Clear All Data** buttons. The Config Store (teams) is seeded from [local_stores/teams.json](local_stores/teams.json) on every start.
+> **Auto-seed (local only):** The CLI's local KV Store doesn't persist across restarts. To make the demo usable without an extra click, `/api/data` checks whether the `games` KV is empty *and* `FASTLY_HOSTNAME === 'localhost'` (the canonical local sentinel under Viceroy); if both are true, it seeds. In production (real POP hostname), auto-seed never fires — data lifecycle stays explicit, driven by the **Reset Data** button. The Config Store (teams) is seeded from [local_stores/teams.json](local_stores/teams.json) on every start.
 
 ## HTTP API
 
@@ -92,8 +92,7 @@ The 🌓 button in the header cycles through **auto → light → dark → auto*
 | `GET` | `/` | Static dashboard (bettor + admin in one page) | — |
 | `GET` | `/stream` | SSE endpoint. Accepts `?channels=a,b,c` (multi) or `?channel=a` (single). Channel names must match `global | game-<id> | user-<id>`; unknown shapes are silently dropped. With no `Grip-Sig` it `createFanoutHandoff`s to `self`; with `Grip-Sig` it returns the GRIP-hold headers (`Grip-Hold: stream`, `Grip-Channel`). | — |
 | `GET` | `/api/data` | Returns the full current state from KV + Config Store, with `user_bets` filtered by the caller's `X-User-Id`. Triggers local auto-seed on a cold KV. | — |
-| `POST` | `/api/seed` | Writes `seedGames()` / `seedOdds()` / empty `user_bets` to KV. | `global` (`seed`) |
-| `POST` | `/api/clear` | Empties all dynamic KV entries. | `global` (`clear`) |
+| `POST` | `/api/seed` | Backs the **Reset Data** button. Overwrites KV with `seedGames()` / `seedOdds()` and an empty `user_bets`. | `global` (`seed`) |
 | `POST` | `/api/odds` | Body: `{gameId, oddId, newLine}`. Mutates the matching odd, writes back to KV. | `game-<gameId>` (`odd_update`) |
 | `POST` | `/api/score` | Body: `{gameId, home, away}` (non-negative integers). 400 unless the game is `Live`; 404 if unknown. | `game-<gameId>` (`score_update`) |
 | `POST` | `/api/bet` | Body: `{gameId, oddId, amount}`. Snapshots `type` / `team` / `line` from the live odd at placement time and appends to `user_bets`. Reads `X-User-Id` to tag the bet and route the confirmation. | `user-<userId>` (`new_bet`) |
@@ -238,13 +237,15 @@ Two more steps before the deployed service will work — both are easy to forget
    ```
 2. **Enable the Fanout product on the service.** This is *required* — without it, `createFanoutHandoff` and the publish API are inert and the dashboard will load with nothing streaming. In the Fastly UI: your service → **Manage** → **Products** → enable **Fanout**. (No CLI equivalent at time of writing.)
 
-> **Symptoms if you skip step 1 or 2:** the page stays on "Loading games…" forever and clicking **Seed Data** silently does nothing. Both endpoints (`/api/data`, `/api/seed`) 500 because `new KVStore('games')` throws `No KVStore named 'games' exists` when the link is missing. The handler catches that and returns `{"error":"handler_threw","detail":"..."}` as JSON — visible in the browser network tab, or via `fastly log-tail --service-id=$SID` if you've wired a `fastly-stdout` logging endpoint.
+> **Symptoms if you skip step 1 or 2:** the page stays on "Loading games…" forever and clicking **Reset Data** silently does nothing. Both endpoints (`/api/data`, `/api/seed`) 500 because `new KVStore('games')` throws `No KVStore named 'games' exists` when the link is missing. The handler catches that and returns `{"error":"handler_threw","detail":"..."}` as JSON — visible in the browser network tab, or via `fastly log-tail --service-id=$SID` if you've wired a `fastly-stdout` logging endpoint.
+
+> **Symptoms of an expired or revoked `fastly_api_key`:** data loads and edits persist, but no other tab updates live. The SSE stream stays open with nothing on it, and the API still answers `{"success":true}` because the KV write succeeded. Each rejected publish logs `Fanout publish to <channel> failed: HTTP <status> …` (watch it with `fastly log-tail`). Replace the secret with `fastly secret-store-entry create --store-id=$SECRET_ID --name=fastly_api_key --stdin --recreate`. If several services link the same Secret Store, the replacement fixes all of them.
 
 > Tip: the [Fastly Agent Toolkit](https://github.com/fastly/fastly-agent-toolkit) has skills that automate the provisioning + linking flow above.
 
 ## Production considerations
 
-- **Auth.** The admin write endpoints (`/api/odds`, `/api/score`, `/api/seed`, `/api/clear`) are unauthenticated in this demo. In production, gate them behind an admin auth check at the edge. `/api/bet` should verify the bettor's identity and balance before accepting — the `X-User-Id` here is browser-set and trivially spoofable.
+- **Auth.** The admin write endpoints (`/api/odds`, `/api/score`, `/api/seed`) are unauthenticated in this demo. In production, gate them behind an admin auth check at the edge. `/api/bet` should verify the bettor's identity and balance before accepting — the `X-User-Id` here is browser-set and trivially spoofable.
 - **Source of truth.** This demo treats the edge KV Store as the source of truth — fine for a self-contained example. A large operator would typically own the data in a core database and synchronise out to KV via a webhook or background process, so the edge becomes a read-optimised projection.
 - **Concurrency on writes.** KV Store reads are eventually consistent across POPs. For high-frequency odds movement, consider using KV's `gen` parameter (compare-and-swap) to avoid lost updates when two admins move the same line simultaneously.
 - **Abuse prevention — what this demo does.** Three layers prevent the deployed service from being used as a generic KV/Fanout backend for someone else's site: a channel-name regex on `/stream` (so the subscriber can only pick from `global | game-<id> | user-<id>`), tight input regexes on every write endpoint (so KV keys/values stay shaped like the app's own data), and an Origin/Referer gate scoped to the demo's own domain. The `user_bets` ledger has a per-user cap of 10 entries to bound KV bloat.
