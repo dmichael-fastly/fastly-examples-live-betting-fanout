@@ -1047,6 +1047,122 @@
     .fastly-chip.config   { color: var(--warn-fg);    background: var(--warn-bg); }
     .fastly-chip.secret   { color: var(--err-fg);     background: var(--err-bg); }
 
+    /* Product info buttons + modal */
+    button.info-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      margin-left: 6px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--hover-overlay);
+      color: var(--text-muted);
+      font: italic 700 0.7rem/1 Georgia, 'Times New Roman', serif;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    button.info-btn:hover, button.info-btn:focus-visible {
+      color: var(--text-main);
+      border-color: var(--accent);
+      background: var(--info-bg);
+    }
+    .modal.info-modal {
+      width: min(680px, calc(100% - 32px));
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+    }
+    .info-modal .modal-header { margin-bottom: 12px; }
+    .info-modal .info-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .info-modal .info-tagline { color: var(--text-muted); font-size: 0.85rem; margin: 4px 0 0; }
+    .info-modal h4 {
+      margin: 18px 0 6px;
+      font-size: 0.72rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .info-modal p, .info-modal li { font-size: 0.9rem; line-height: 1.55; margin: 0; }
+    .info-modal ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+    .info-modal code { font-family: 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 0.82em; }
+    .info-code {
+      position: relative;
+      margin-top: 10px;
+    }
+    .info-code-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+    .info-code pre {
+      margin: 0;
+      overflow-x: auto;
+      font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--code-fg);
+      background: var(--panel-bg-deep);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 8px;
+    }
+    .info-copy {
+      position: absolute;
+      top: 24px;
+      right: 8px;
+      font-family: inherit; font-size: 0.7rem; font-weight: 600; line-height: 1;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--panel-bg);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .info-copy:hover { color: var(--text-main); border-color: var(--accent); }
+    .info-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .info-links a {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--info-bg);
+    }
+    .info-links a:hover { background: var(--accent); color: white; }
+    .info-products { display: grid; gap: 10px; margin-top: 14px; }
+    .info-product-tile {
+      display: block;
+      width: 100%;
+      text-align: left;
+      font: inherit;
+      color: var(--text-main);
+      background: var(--panel-bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .info-product-tile:hover, .info-product-tile:focus-visible { border-color: var(--accent); }
+    .info-product-tile .tile-role { display: block; font-size: 0.85rem; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
+    .site-footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 24px 16px 8px;
+    }
+    .site-footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+    .info-back {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-family: inherit; font-size: 0.8rem; font-weight: 600; line-height: 1;
+      padding: 0;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
     /* Connection Status — sits to the LEFT of the theme toggle, which
        owns the very top-right corner. */
     #status {
@@ -1142,17 +1258,17 @@
     <div class="stats-strip">
       <div class="stat-card" id="stat-fanout">
         <div class="live-dot" id="stat-fanout-dot"></div>
-        <span class="stat-chip fastly-chip fanout">Fanout</span>
+        <span class="stat-chip fastly-chip fanout">Fanout</span><button type="button" class="info-btn" data-info="fanout" aria-label="About Fastly Fanout">i</button>
         <div class="stat-value" id="stat-fanout-count">0</div>
         <div class="stat-label">SSE events pushed to this tab</div>
       </div>
       <div class="stat-card" id="stat-compute">
-        <span class="stat-chip fastly-chip compute">Compute</span>
+        <span class="stat-chip fastly-chip compute">Compute</span><button type="button" class="info-btn" data-info="compute" aria-label="About Fastly Compute">i</button>
         <div class="stat-value" id="stat-compute-count">0</div>
         <div class="stat-label">Edge handler invocations seen</div>
       </div>
       <div class="stat-card" id="stat-kv">
-        <span class="stat-chip fastly-chip kv">KV Store</span>
+        <span class="stat-chip fastly-chip kv">KV Store</span><button type="button" class="info-btn" data-info="kv" aria-label="About Fastly KV Store">i</button>
         <div class="stat-value" id="stat-kv-count">0</div>
         <div class="stat-label">Writes broadcast since you opened this tab</div>
       </div>
@@ -1166,7 +1282,7 @@
     <div class="inspector-section">
       <div class="inspector-header">
         <div>
-          <h3>Edge State — what's in the stores right now</h3>
+          <h3>Edge State — what's in the stores right now<button type="button" class="info-btn" data-info="edge-state" aria-label="About the edge data stores">i</button></h3>
           <div class="meta">Live JSON of every store this service touches, except the Secret Store.</div>
         </div>
         <button type="button" onclick="refreshStores()" title="Re-fetch /api/data">⟳ Refresh from edge</button>
@@ -1174,7 +1290,7 @@
       <div class="stores-grid">
         <div class="store-card">
           <div class="store-card-head">
-            <span class="chip">KV Store</span>
+            <span class="chip">KV Store</span><button type="button" class="info-btn" data-info="kv" aria-label="About Fastly KV Store">i</button>
             <span class="name">games</span>
             <span class="key">key: all_games</span>
           </div>
@@ -1182,7 +1298,7 @@
         </div>
         <div class="store-card">
           <div class="store-card-head">
-            <span class="chip">KV Store</span>
+            <span class="chip">KV Store</span><button type="button" class="info-btn" data-info="kv" aria-label="About Fastly KV Store">i</button>
             <span class="name">odds</span>
             <span class="key">key: all_odds</span>
           </div>
@@ -1190,7 +1306,7 @@
         </div>
         <div class="store-card">
           <div class="store-card-head">
-            <span class="chip">KV Store</span>
+            <span class="chip">KV Store</span><button type="button" class="info-btn" data-info="kv" aria-label="About Fastly KV Store">i</button>
             <span class="name">user_bets</span>
             <span class="key">key: all_user_bets</span>
           </div>
@@ -1198,7 +1314,7 @@
         </div>
         <div class="store-card">
           <div class="store-card-head">
-            <span class="chip config">Config Store</span>
+            <span class="chip config">Config Store</span><button type="button" class="info-btn" data-info="config" aria-label="About Fastly Config Store">i</button>
             <span class="name">teams</span>
             <span class="key">key: all_teams</span>
           </div>
@@ -1206,7 +1322,7 @@
         </div>
       </div>
       <div class="secrets-note">
-        <strong>fanout_secrets</strong> (Secret Store) holds the Fastly API token used to talk to Fanout's publish API.
+        <strong>fanout_secrets</strong> (Secret Store<button type="button" class="info-btn" data-info="secret" aria-label="About Fastly Secret Store">i</button>) holds the Fastly API token used to talk to Fanout's publish API.
         It's available to the Compute handler via <code>SecretStore.get(...).plaintext()</code> but never serialized to the wire — so it
         doesn't appear here, and there is no endpoint that returns it. That's the Secret Store contract.
       </div>
@@ -1215,7 +1331,7 @@
     <div class="inspector-section">
       <div class="inspector-header">
         <div>
-          <h3>Session log — everything your tab said and heard</h3>
+          <h3>Session log — everything your tab said and heard<button type="button" class="info-btn" data-info="session-log" aria-label="About what powers the session log">i</button></h3>
           <div class="meta" id="session-meta">0 events · click any row to expand the raw payload</div>
         </div>
         <button type="button" onclick="clearSessionLog()" title="Clear log">⌫ Clear</button>
@@ -1226,6 +1342,25 @@
     </div>
 
   </div><!-- /#tab-behind -->
+
+  <footer class="site-footer">
+    Built on Fastly Compute, Fanout, KV Store, Config Store and Secret Store ·
+    <a href="https://github.com/dmichael-fastly/fastly-examples-live-betting-fanout" target="_blank" rel="noopener noreferrer">View the source on GitHub</a>
+  </footer>
+
+  <!-- Product Info Modal -->
+  <div id="info-modal" class="modal-backdrop" hidden>
+    <div class="modal info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+      <div class="modal-header">
+        <div>
+          <div class="info-title" id="info-modal-title"></div>
+          <p class="info-tagline" id="info-modal-tagline"></p>
+        </div>
+        <button class="modal-close" type="button" aria-label="Close" id="info-modal-close">&times;</button>
+      </div>
+      <div id="info-modal-body"></div>
+    </div>
+  </div>
 
   <!-- Bet Ticket Modal -->
   <div id="bet-modal" class="modal-backdrop" hidden>
@@ -2260,6 +2395,356 @@
         if (activeTicket) closeBetModal();
         const viewModal = document.getElementById('bet-view-modal');
         if (viewModal && !viewModal.hidden) closeBetViewModal();
+      });
+    });
+
+    // Product explainers behind the ⓘ buttons on the Behind the Scenes tab.
+    // Snippets are trimmed from this service's own src/router.js.
+    const DOCS = 'https://www.fastly.com/documentation';
+    const JS_SDK = 'https://js-compute-reference-docs.edgecompute.app/docs';
+    const PRODUCT_INFO = {
+      fanout: {
+        chip: 'fanout', name: 'Fastly Fanout',
+        tagline: 'Real-time pub/sub messaging at the edge: SSE, WebSockets and long-polling.',
+        what: 'Fanout holds long-lived client connections open on Fastly\'s edge network so your application doesn\'t have to. Your code publishes a message to a channel once; Fanout delivers it to every connection subscribed to that channel. The handshake between your service and Fanout uses GRIP (Generic Realtime Intermediary Protocol) headers.',
+        uses: [
+          'Each browser tab opens one Server-Sent Events stream at <code>/stream</code> and subscribes to several channels at once.',
+          '<code>global</code> carries Reset Data broadcasts and the activity trace; <code>game-&lt;id&gt;</code> carries odds and score moves for one game; <code>user-&lt;id&gt;</code> carries private bet confirmations.',
+          'Every admin or bettor action publishes through the Fanout publish API, and the "SSE events pushed" counter ticks for each message that reaches this tab.',
+        ],
+        code: [
+          { label: 'Subscribe: hand the SSE request to Fanout, then name the channels to hold', lang: 'js', text: [
+            "import { createFanoutHandoff } from 'fastly:fanout';",
+            '',
+            "if (request.headers.get('Grip-Sig') === null) {",
+            "  // First pass: the browser's request. Pass it to Fanout.",
+            "  return createFanoutHandoff(request, 'self');",
+            '}',
+            '// Second pass: Fanout calls back. Hold the stream open on these channels.',
+            'return new Response(null, {',
+            '  headers: {',
+            "    'Content-Type': 'text/event-stream',",
+            "    'Grip-Hold': 'stream',",
+            "    'Grip-Channel': 'global, game-G1, user-abc123',",
+            '  },',
+            '});',
+          ] },
+          { label: 'Publish: one API call reaches every subscriber on the channel', lang: 'js', text: [
+            "await fetch(`https://api.fastly.com/service/${env('FASTLY_SERVICE_ID')}/publish/`, {",
+            "  method: 'POST',",
+            "  backend: 'fastly_api',",
+            "  headers: { 'Fastly-Key': apiKey, 'Content-Type': 'application/json' },",
+            '  body: JSON.stringify({',
+            '    items: [{',
+            "      channel: 'game-G1',",
+            "      formats: { 'http-stream': { content: 'data: {\"type\":\"odd_update\"}\\n\\n' } },",
+            '    }],',
+            '  }),',
+            '});',
+          ] },
+          { label: 'Try it: watch the global channel from your terminal', lang: 'sh', text: () => [
+            `curl -N "${location.origin}/stream?channels=global" \\`,
+            `  -H "Origin: ${location.origin}"`,
+          ] },
+        ],
+        links: [
+          { text: 'Product page', href: 'https://www.fastly.com/products/real-time' },
+          { text: 'Fanout guide', href: `${DOCS}/guides/concepts/real-time-messaging/fanout/` },
+          { text: 'Publishing API', href: `${DOCS}/reference/api/publishing/` },
+          { text: 'createFanoutHandoff()', href: `${JS_SDK}/fastly:fanout/createFanoutHandoff` },
+        ],
+      },
+      compute: {
+        chip: 'compute', name: 'Fastly Compute',
+        tagline: 'Serverless edge computing: your code runs as a WebAssembly application at every Fastly POP.',
+        what: 'Compute runs your application code (JavaScript here, compiled to WebAssembly) on Fastly\'s edge network, close to each user. Each request gets its own sandboxed instance, and that code can call the edge data stores, Fanout and backends directly.',
+        uses: [
+          'There is no origin server. Compute serves this page and handles every <code>/api/*</code> route: reading data, moving odds, updating scores and placing bets.',
+          'Every write handler (Reset Data, odds, scores, bets) validates input, writes to KV Store, publishes the change through Fanout, then publishes an activity event on <code>global</code>. Each activity event that reaches this tab adds one to the "Edge handler invocations" counter.',
+          'It also enforces the Origin/Referer allow-list and the per-user bet cap before any data is touched.',
+        ],
+        code: [
+          { label: 'The whole entry point', lang: 'js', text: [
+            "import { handleRequest } from './router.js';",
+            '',
+            "addEventListener('fetch', (event) => event.respondWith(handleRequest(event)));",
+          ] },
+          { label: 'Build and ship it to the edge', lang: 'sh', text: [
+            'npm install',
+            'fastly compute serve     # local dev on http://127.0.0.1:7676',
+            'fastly compute deploy    # build the Wasm package and activate a new version',
+          ] },
+        ],
+        links: [
+          { text: 'Product page', href: 'https://www.fastly.com/products/edge-compute' },
+          { text: 'Compute guide', href: `${DOCS}/guides/compute/` },
+          { text: 'JavaScript SDK reference', href: `${JS_SDK}/` },
+        ],
+      },
+      kv: {
+        chip: 'kv', name: 'Fastly KV Store',
+        tagline: 'An edge key-value database: durable, globally distributed key-value data.',
+        what: 'KV Store is a durable key-value database that your Compute code reads and writes at the edge. Writes are persisted and replicated globally; reads are eventually consistent across POPs.',
+        uses: [
+          'Three stores hold the live state: <code>games</code> (schedule and scores), <code>odds</code> (every line) and <code>user_bets</code> (the bet ledger).',
+          'Each store keeps one JSON document under a single key (<code>all_games</code>, <code>all_odds</code>, <code>all_user_bets</code>). The Edge State panel shows them live.',
+          'The edge is the source of truth here. Every admin or bettor action is a read-modify-write against KV, followed by a Fanout publish.',
+        ],
+        code: [
+          { label: 'Read and write a JSON document', lang: 'js', text: [
+            "import { KVStore } from 'fastly:kv-store';",
+            '',
+            "const store = new KVStore('odds');",
+            "const entry = await store.get('all_odds');",
+            'const odds = entry ? JSON.parse(await entry.text()) : {};',
+            '',
+            "odds.G1[0].line = '-140';",
+            "await store.put('all_odds', JSON.stringify(odds));",
+          ] },
+          { label: 'Create a store and link it to the service', lang: 'sh', text: [
+            'fastly kv-store create --name=odds',
+            'fastly resource-link create --service-id=$SERVICE_ID --version=latest \\',
+            '  --resource-id=$KV_STORE_ID --name=odds --autoclone',
+          ] },
+        ],
+        links: [
+          { text: 'Product page', href: 'https://www.fastly.com/products/kv-store' },
+          { text: 'Working with KV stores', href: `${DOCS}/guides/compute/edge-data-storage/working-with-kv-stores/` },
+          { text: 'KVStore SDK reference', href: `${JS_SDK}/fastly:kv-store/KVStore/` },
+        ],
+      },
+      config: {
+        chip: 'config', name: 'Fastly Config Store',
+        tagline: 'An edge configuration store for small, read-heavy data: feature flags, redirect tables, reference data.',
+        what: 'Config Store holds small key-value entries that Compute reads synchronously at the edge. Your code can\'t write to it. You change entries through the Fastly API or CLI, and changes take effect without a redeploy.',
+        uses: [
+          'The <code>teams</code> store holds the static team roster (names and home cities) under one key, <code>all_teams</code>.',
+          'Team names rarely change and every page load needs them, so they live in Config Store instead of KV Store.',
+        ],
+        code: [
+          { label: 'Read an entry (synchronous; no await)', lang: 'js', text: [
+            "import { ConfigStore } from 'fastly:config-store';",
+            '',
+            "const raw = new ConfigStore('teams').get('all_teams');",
+            'const teams = raw ? JSON.parse(raw) : {};',
+          ] },
+          { label: 'Seed it from the CLI', lang: 'sh', text: [
+            'fastly config-store-entry create --store-id=$CONFIG_STORE_ID \\',
+            "  --key=all_teams --value=\"$(jq -r '.all_teams' local_stores/teams.json)\"",
+          ] },
+        ],
+        links: [
+          { text: 'Edge Compute product page', href: 'https://www.fastly.com/products/edge-compute' },
+          { text: 'Working with config stores', href: `${DOCS}/guides/compute/edge-data-storage/working-with-config-stores/` },
+          { text: 'ConfigStore SDK reference', href: `${JS_SDK}/fastly:config-store/ConfigStore/` },
+        ],
+      },
+      secret: {
+        chip: 'secret', name: 'Fastly Secret Store',
+        tagline: 'Edge secrets management: encrypted credential storage for Compute.',
+        what: 'Secret Store keeps credentials encrypted and hands them to your Compute code only at runtime. The API returns secret names and digests, never values, so a token stored here can\'t be read back out.',
+        uses: [
+          'The <code>fanout_secrets</code> store holds <code>fastly_api_key</code>, the token the service sends on every Fanout publish call.',
+          'No endpoint returns it and nothing serializes it, which is why it never appears in the Edge State panel.',
+          'Several services can link the same Secret Store, so rotating the token once updates all of them.',
+        ],
+        code: [
+          { label: 'Read the secret inside a handler', lang: 'js', text: [
+            "import { SecretStore } from 'fastly:secret-store';",
+            '',
+            "const secret = await new SecretStore('fanout_secrets').get('fastly_api_key');",
+            'const apiKey = secret.plaintext();',
+          ] },
+          { label: 'Store or rotate it without echoing the value', lang: 'sh', text: [
+            'printf \'%s\' "$FASTLY_TOKEN" | fastly secret-store-entry create \\',
+            '  --store-id=$SECRET_STORE_ID --name=fastly_api_key --stdin --recreate',
+          ] },
+        ],
+        links: [
+          { text: 'Edge Compute product page', href: 'https://www.fastly.com/products/edge-compute' },
+          { text: 'Working with secret stores', href: `${DOCS}/guides/compute/edge-data-storage/working-with-secret-stores/` },
+          { text: 'SecretStore SDK reference', href: `${JS_SDK}/fastly:secret-store/SecretStore/` },
+        ],
+      },
+    };
+    const SECTION_INFO = {
+      'edge-state': {
+        title: 'Edge State',
+        tagline: 'Three Fastly edge data stores, each picked for a different kind of data.',
+        intro: 'Each card is a live read through <code>/api/data</code>, which reads all of these stores in one Compute request.',
+        products: [
+          ['kv', 'Mutable live state: games, odds and the bet ledger. Read and written on every action.'],
+          ['config', 'Static reference data: the team roster. Read-only from code; edited through the API.'],
+          ['secret', 'The Fanout publish token. Used by the service, never returned to the browser.'],
+        ],
+      },
+      'session-log': {
+        title: 'Session log',
+        tagline: 'Everything this tab sent to the edge and everything the edge pushed back.',
+        intro: 'Outgoing rows are your <code>fetch()</code> calls to Compute. Incoming rows are messages Fanout pushed down this tab\'s single SSE connection.',
+        products: [
+          ['compute', 'Runs the handler for every outgoing request, and publishes an activity event after each write.'],
+          ['fanout', 'Delivers every incoming row: data events on your game and user channels, plus the activity trace on global.'],
+        ],
+      },
+    };
+
+    let infoReturnFocus = null;
+
+    function infoHeader(chipClass, chipText, name) {
+      const title = document.getElementById('info-modal-title');
+      title.replaceChildren();
+      if (chipClass) {
+        const chip = document.createElement('span');
+        chip.className = `fastly-chip ${chipClass}`;
+        chip.textContent = chipText;
+        title.appendChild(chip);
+      }
+      const h = document.createElement('h3');
+      h.style.margin = '0';
+      h.textContent = name;
+      title.appendChild(h);
+    }
+
+    function infoHeading(text) {
+      const h = document.createElement('h4');
+      h.textContent = text;
+      return h;
+    }
+
+    function renderProductInfo(key, fromSection) {
+      const p = PRODUCT_INFO[key];
+      infoHeader(p.chip, p.name.replace('Fastly ', ''), p.name);
+      document.getElementById('info-modal-tagline').textContent = p.tagline;
+      const body = document.getElementById('info-modal-body');
+      body.replaceChildren();
+
+      if (fromSection) {
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.className = 'info-back';
+        back.textContent = `← Back to ${SECTION_INFO[fromSection].title}`;
+        back.addEventListener('click', () => renderSectionInfo(fromSection));
+        body.appendChild(back);
+      }
+
+      body.appendChild(infoHeading('What it is'));
+      const what = document.createElement('p');
+      what.textContent = p.what;
+      body.appendChild(what);
+
+      body.appendChild(infoHeading('How this demo uses it'));
+      const ul = document.createElement('ul');
+      p.uses.forEach(u => {
+        const li = document.createElement('li');
+        li.innerHTML = u;
+        ul.appendChild(li);
+      });
+      body.appendChild(ul);
+
+      body.appendChild(infoHeading('Code'));
+      p.code.forEach(c => {
+        const wrap = document.createElement('div');
+        wrap.className = 'info-code';
+        const label = document.createElement('div');
+        label.className = 'info-code-label';
+        label.textContent = c.label;
+        const pre = document.createElement('pre');
+        const code = document.createElement('code');
+        code.textContent = (typeof c.text === 'function' ? c.text() : c.text).join('\n');
+        pre.appendChild(code);
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'info-copy';
+        copy.textContent = 'Copy';
+        copy.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(code.textContent);
+            copy.textContent = 'Copied';
+          } catch {
+            copy.textContent = 'Copy failed';
+          }
+          setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
+        });
+        wrap.append(label, pre, copy);
+        body.appendChild(wrap);
+      });
+
+      const links = document.createElement('div');
+      links.className = 'info-links';
+      p.links.forEach(l => {
+        const a = document.createElement('a');
+        a.href = l.href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = `${l.text} ↗`;
+        links.appendChild(a);
+      });
+      body.appendChild(links);
+    }
+
+    function renderSectionInfo(key) {
+      const s = SECTION_INFO[key];
+      infoHeader(null, null, s.title);
+      document.getElementById('info-modal-tagline').textContent = s.tagline;
+      const body = document.getElementById('info-modal-body');
+      body.replaceChildren();
+
+      const intro = document.createElement('p');
+      intro.innerHTML = s.intro;
+      body.appendChild(intro);
+
+      body.appendChild(infoHeading('Fastly products involved'));
+      const list = document.createElement('div');
+      list.className = 'info-products';
+      s.products.forEach(([productKey, role]) => {
+        const p = PRODUCT_INFO[productKey];
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'info-product-tile';
+        const chip = document.createElement('span');
+        chip.className = `fastly-chip ${p.chip}`;
+        chip.textContent = p.name.replace('Fastly ', '');
+        const roleEl = document.createElement('span');
+        roleEl.className = 'tile-role';
+        roleEl.textContent = `${role} Code, docs and links →`;
+        tile.append(chip, roleEl);
+        tile.addEventListener('click', () => renderProductInfo(productKey, key));
+        list.appendChild(tile);
+      });
+      body.appendChild(list);
+    }
+
+    function openInfoModal(key, trigger) {
+      if (PRODUCT_INFO[key]) renderProductInfo(key, null);
+      else if (SECTION_INFO[key]) renderSectionInfo(key);
+      else return;
+      infoReturnFocus = trigger || null;
+      const modal = document.getElementById('info-modal');
+      modal.hidden = false;
+      modal.querySelector('.info-modal').scrollTop = 0;
+      document.getElementById('info-modal-close').focus();
+    }
+
+    function closeInfoModal() {
+      const modal = document.getElementById('info-modal');
+      if (!modal || modal.hidden) return;
+      modal.hidden = true;
+      if (infoReturnFocus) infoReturnFocus.focus();
+      infoReturnFocus = null;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('tab-behind').addEventListener('click', (e) => {
+        const btn = e.target.closest('.info-btn');
+        if (btn) openInfoModal(btn.dataset.info, btn);
+      });
+      document.getElementById('info-modal-close').addEventListener('click', closeInfoModal);
+      document.getElementById('info-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'info-modal') closeInfoModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeInfoModal();
       });
     });
 

@@ -165,6 +165,8 @@ The second tab in the UI is a live X-ray of the Fastly stack from the browser's 
 
 The Secret Store (`fanout_secrets`) is intentionally absent from the Edge State grid. There is no endpoint that returns it; the value is only available to the Compute handler via `SecretStore.get(...).plaintext()` and never serialised onto the wire. That's the Secret Store contract, and the tab documents it explicitly with a callout.
 
+Every product label and section header on the tab has an **ⓘ** button. It opens a modal that names the Fastly product, describes it in generic terms (pub/sub messaging, serverless edge functions, edge key-value database, feature-flag store, secrets management), explains what this demo uses it for, and shows a copyable code sample trimmed from [src/router.js](src/router.js) plus the matching CLI command. Each modal links to the product page, the Fastly docs guide and the JavaScript SDK reference. The Edge State and Session log modals list the products behind that section; click one to drill in. The content lives in the `PRODUCT_INFO` / `SECTION_INFO` objects in [src/index.html](src/index.html). Config Store and Secret Store have no standalone product pages, so they link to the Edge Compute page instead.
+
 ### Edge activity feed
 
 The dashboard's bottom panel is fed by a parallel `activity` event published on the `global` channel after every write — regardless of which game- or user-channel the data event itself targeted. That way every connected tab sees the activity trace even when the data event was scoped to one game or one bettor. After each write, the Compute handler measures total handler latency and the Fanout publish round-trip, then fires a second publish:
